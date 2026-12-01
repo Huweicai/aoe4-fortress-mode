@@ -244,7 +244,8 @@ def _keep(draw, x, y, cell, colour):
 def draw_map(rows, size, defenders, seed=7):
     """Returns a square RGB image of the layout, size pixels wide."""
     rng = random.Random(seed)
-    big = size * SUPERSAMPLE
+    # Large images need less supersampling for smooth lines, and the full amount would take minutes.
+    big = size * max(1, min(SUPERSAMPLE, 1600 // size))
     cell = big / len(rows)
     image = _cloth(big, rng)
     _plateau(image, rows, cell)

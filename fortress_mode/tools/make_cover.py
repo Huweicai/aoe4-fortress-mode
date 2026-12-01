@@ -4,9 +4,13 @@ Run with: python3 tools/make_cover.py  (needs Pillow and the macOS Hiragino Sans
 """
 import math
 import random
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import art_title  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WIDTH, HEIGHT = 1920, 1080
@@ -135,16 +139,12 @@ def scene(seed=7):
 
 
 def cover():
-    canvas = scene().convert("RGBA")
-    shade = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shade).rectangle([0, 0, WIDTH, 420], fill=(8, 8, 14, 170))
-    canvas = Image.alpha_composite(canvas, shade.filter(ImageFilter.GaussianBlur(60))).convert("RGB")
-    draw = ImageDraw.Draw(canvas, "RGBA")
-    text_with_shadow(draw, (WIDTH / 2, 70), "堡垒模式", font(178), TEXT, anchor="ma")
-    text_with_shadow(draw, (WIDTH / 2, 268), "F O R T R E S S   M O D E", font(54), GOLD, anchor="ma", offset=3)
-    draw.line([(WIDTH / 2 - 330, 350), (WIDTH / 2 + 330, 350)], fill=GOLD + (180,), width=2)
-    text_with_shadow(draw, (WIDTH / 2, 372), "守住城墙，扛住 AI 一波接一波的攻城", font(42, FONT_REGULAR), MUTED, anchor="ma", offset=2)
-    text_with_shadow(draw, (WIDTH / 2, 428), "Hold the walls against endless AI siege waves", font(34, FONT_REGULAR), MUTED, anchor="ma", offset=2)
+    """The fortress at dusk with only the English title in gold lettering."""
+    canvas = scene()
+    shade = Image.new("L", (WIDTH, HEIGHT), 0)
+    ImageDraw.Draw(shade).rectangle([0, 0, WIDTH, 440], fill=150)
+    canvas.paste(Image.new("RGB", canvas.size, (8, 8, 14)), (0, 0), shade.filter(ImageFilter.GaussianBlur(70)))
+    art_title.draw_title(canvas, "FORTRESS MODE", (WIDTH // 2, 230), 230, WIDTH - 260)
     return canvas
 
 

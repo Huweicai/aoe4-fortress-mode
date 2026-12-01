@@ -23,6 +23,7 @@ TITLES = {
     "fortress_bridge": "长桥要塞 · Fortress Bridge",
     "fortress_hill": "山顶要塞 · Fortress Hill",
     "fortress_pass": "隘口要塞 · Fortress Pass",
+    "fortress_twin_bridge": "双桥要塞 · Fortress Twin Bridge",
 }
 # Tags under the map in the lobby, from map_gen\map_gen_ui_characteristic, as the official maps use them.
 CHARACTERISTICS = {
@@ -30,6 +31,7 @@ CHARACTERISTICS = {
     "fortress_bridge": ["choke_point", "lanes", "limited_naval"],
     "fortress_hill": ["choke_point", "limited_naval", "more_gold", "more_stone"],
     "fortress_pass": ["choke_point", "limited_naval", "more_gold", "more_stone"],
+    "fortress_twin_bridge": ["choke_point", "lanes", "limited_naval"],
 }
 PLAYSTYLE_TAGS = ["casual"]
 # Mod description, two lobby notes and the lobby description, each in Chinese then English.
@@ -51,6 +53,12 @@ TEXTS = {
         "人少的一队守中央小山，人多的一队从四周进攻 / The smaller team holds the hill; the larger one attacks from all around",
         "真人放同一队，AI 放另一队 / Put humans on one team and AIs on the other",
         "守方聚在中央一座平缓的小山上，四周是护城河，每人一对相邻的陆桥。攻方分布在地图四角。 / The defenders start together on a gentle hill ringed by a moat, with a pair of close land bridges each. The attackers start in the corners.",
+    ),
+    "fortress_twin_bridge": (
+        "两队各守一岸，中间两座窄长的陆桥，桥中间有连桥可以换道，两侧全是深水。为《堡垒模式》设计，也可当普通团队图。 / Two teams on opposite shores, joined by two long, narrow land bridges with a link between them halfway across. Made for Fortress Mode; works as any team game.",
+        "1 号位所在的队伍在左岸，其他队伍在右岸 / The first player's team takes the left shore, everyone else the right",
+        "真人放同一队并占 1 号位，AI 放另一队 / Put humans on one team, with you in slot 1, and AIs on the other",
+        "两边各守一岸，中间两座约 48 米宽的陆桥，桥中间有一段连桥可以换道。三座圣地：两座桥的中点和连桥交汇处。 / One shore each and two land bridges about 48 m wide between, linked halfway across. Three sacred sites: halfway along each bridge and where the link meets.",
     ),
     "fortress_pass": (
         "每人一座护城河围着的盆地和一座陆桥，盆地之间有小桥互通。为《堡垒模式》设计，也可当普通团队图。 / A moated basin and one land bridge for each defender, with small bridges between basins. Made for Fortress Mode; works as any team game.",

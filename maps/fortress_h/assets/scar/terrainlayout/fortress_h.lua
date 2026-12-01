@@ -16,8 +16,9 @@ local METERS_PER_SQUARE = 16
 local UPRIGHT_SHARE = 0.22
 -- Height of the crossbar, as a share of the map.
 local CROSSBAR_SHARE = 0.42
--- Each neck is a land bridge across deep water. Water leaves no strip to sneak along, as forest and cliffs do at
--- the shore, cannot be chopped open and keeps the ground flat for the camera.
+-- Each neck is a pass through a low ridge that runs the whole height of the map. Where a ridge or forest meets
+-- water the engine leaves a walkable strip, so the ridge only touches water on the defenders' side: no strip
+-- leads round it from the uprights. Small mountains keep the ridge low, so the camera does not jump.
 local NECK_LENGTH = 3
 local NECK_WIDTH = 8
 -- One fishing spot every this many squares along each shore of the crossbar.
@@ -32,6 +33,7 @@ playerStarts = worldPlayerCount
 local plains = tt_plains
 -- Deep water and its shore as the official lake maps lay them out; fish sit a little way off the shore.
 local water = tt_ocean
+local ridge = tt_mountains_small
 local shore = tt_ocean_shore
 local fish = tt_lake_medium_fish_single_precise
 local start = tt_player_start_classic_plains
@@ -104,14 +106,14 @@ for col = crossbar_first, crossbar_last do
 	end
 end
 
--- Each neck is water across the crossbar but for a land bridge in the middle.
+-- Each neck is the ridge from edge to edge of the map but for a pass in the middle.
 local gap_first = middle - math.floor((NECK_WIDTH - 1) / 2)
 local gap_last = gap_first + NECK_WIDTH - 1
 for _, neck in ipairs({ { left_neck_first, left_neck_last }, { right_neck_first, right_neck_last } }) do
 	for col = neck[1], neck[2] do
-		for row = crossbar_top, crossbar_bottom do
+		for row = 1, gridSize do
 			if row < gap_first or row > gap_last then
-				Set(row, col, water)
+				Set(row, col, ridge)
 			end
 		end
 	end
@@ -191,7 +193,7 @@ local function PlaceSacredSite(row, col, land)
 end
 local function OnLand(row, col)
 	local terrain = terrainLayoutResult[row][col].terrainType
-	return terrain ~= water and terrain ~= shore and terrain ~= fish
+	return terrain ~= water and terrain ~= shore and terrain ~= fish and terrain ~= ridge
 end
 PlaceSacredSite(middle, middle, OnLand)
 -- On the uprights, by the bridges, where the attackers start.

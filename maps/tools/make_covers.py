@@ -9,9 +9,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import map_art
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import art_title  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLD = map_art.GOLD
@@ -49,6 +52,12 @@ MAPS = {
             ("隔岸对峙", "Face to face", "两队分在左右两岸"),
             ("湖里有鱼", "Fishing", "两岸都有浅滩和鱼群"),
         ],
+    },
+    "fortress_twin_bridge": {
+        "seed": 3,
+        "title": "双桥要塞",
+        "title_en": "FORTRESS  TWIN BRIDGE",
+        "tagline": "", "tagline_en": "", "points": [],
     },
     "fortress_hill": {
         "seed": 5,
@@ -93,34 +102,16 @@ def layout(map_name, library, seed):
 
 
 def cover(map_name, info, rows):
-    """The map in the game's own icon style on the left, the pitch on the right, all in navy and gold."""
-    canvas = map_art._cloth(WIDTH, random.Random(1)).crop((0, 0, WIDTH, HEIGHT))
-    map_size = 920
-    map_image = map_art.draw_map(rows, map_size, DEFENDERS)
-    frame = ImageDraw.Draw(canvas)
-    frame.rectangle([66, 66, 80 + map_size + 14, 80 + map_size + 14], outline=GOLD, width=3)
-    canvas.paste(map_image, (80, 80))
-
-    draw = ImageDraw.Draw(canvas)
-    x = 1080
-    draw.text((x, 120), info["title"], font=font(120), fill=TEXT)
-    draw.text((x + 4, 270), info["title_en"], font=font(46), fill=GOLD)
-    draw.line([(x, 345), (x + 720, 345)], fill=GOLD, width=2)
-    draw.text((x, 372), info["tagline"], font=font(34, FONT_REGULAR), fill=TEXT)
-    draw.text((x, 424), info["tagline_en"], font=fitted(draw, info["tagline_en"], 26, 760), fill=MUTED)
-    y = 520
-    for title, title_en, body in info["points"]:
-        draw.rectangle([x, y + 6, x + 6, y + 86], fill=GOLD)
-        draw.text((x + 32, y), title, font=font(40), fill=TEXT)
-        draw.text((x + 32 + draw.textlength(title, font=font(40)) + 20, y + 12), title_en, font=font(26), fill=GOLD)
-        draw.text((x + 32, y + 56), body, font=font(28, FONT_REGULAR), fill=MUTED)
-        y += 120
-    for index, (colour, label) in enumerate(((map_art.DEFENDER, "守方 Defenders"), (map_art.ATTACKER, "攻方 Attackers"))):
-        lx = 1080 + index * 300
-        draw.polygon([(lx, 890), (lx + 30, 900), (lx, 910)], fill=colour, outline=GOLD)
-        draw.line([(lx, 884), (lx, 922)], fill=GOLD, width=3)
-        draw.text((lx + 44, 902), label, font=font(24, FONT_REGULAR), fill=MUTED, anchor="lm")
-    draw.text((1080, 980), "为《堡垒模式》设计 · Made for Fortress Mode", font=font(24, FONT_REGULAR), fill=MUTED)
+    """The map in the game's own icon style, full bleed, with only the English title in gold lettering."""
+    art = map_art.draw_map(rows, WIDTH, DEFENDERS)
+    top = (WIDTH - HEIGHT) // 2
+    canvas = art.crop((0, top, WIDTH, top + HEIGHT))
+    # Darken towards the middle band so the title reads over the map.
+    shade = Image.new("L", (WIDTH, HEIGHT), 0)
+    ImageDraw.Draw(shade).rectangle([0, HEIGHT * 0.32, WIDTH, HEIGHT * 0.68], fill=170)
+    shade = shade.filter(ImageFilter.GaussianBlur(90))
+    canvas.paste(Image.new("RGB", canvas.size, (6, 10, 20)), (0, 0), shade)
+    art_title.draw_title(canvas, info["title_en"].replace("  ", " "), (WIDTH // 2, HEIGHT // 2), 190, WIDTH - 200)
     return canvas
 
 
