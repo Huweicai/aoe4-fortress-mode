@@ -10,7 +10,7 @@
 
 | | |
 |---|---|
-| 守方 | 人数较少的队伍，在横梁上一字排开 |
+| 守方 | 1 号位所在的队伍，在横梁上一字排开，两人时一人靠一边 |
 | 攻方 | 另一队，轮流分到左右两条竖边 |
 | 通道 | 左右各一个窄口，很窄，几段城墙就能封住 |
 | 水域 | 横梁上下是深湖，走不过去；可以捕鱼，也能造船 |
@@ -31,7 +31,7 @@
 
 | | |
 |---|---|
-| Defenders | The smaller team, spread along the crossbar |
+| Defenders | The team of the first player, spread along the crossbar: with two, one by each neck |
 | Attackers | The other team, shared out between the two uprights |
 | Ways in | One narrow neck at each end, narrow enough to close with a few wall sections |
 | Water | Deep lakes above and below the crossbar: no wading, but fishing and ships work |
