@@ -16,11 +16,17 @@ local METERS_PER_SQUARE = 16
 local UPRIGHT_SHARE = 0.22
 -- Height of the crossbar, as a share of the map.
 local CROSSBAR_SHARE = 0.42
--- Each neck is a pass through a low ridge that runs the whole height of the map. Where a ridge or forest meets
--- water the engine leaves a walkable strip, so the ridge only touches water on the defenders' side: no strip
--- leads round it from the uprights. Small mountains keep the ridge low, so the camera does not jump.
+-- Each neck is a land bridge across deep water. Water leaves no strip to sneak along, as forest and cliffs do at
+-- the shore, cannot be chopped open and keeps the ground flat for the camera.
 local NECK_LENGTH = 3
-local NECK_WIDTH = 8
+local NECK_WIDTH = 6
+-- Small hills of mountain pinch each end of a bridge, overlapping its mouth by this many squares a side.
+-- They keep WATER_CLEARANCE squares of flat ground from any water: a ridge that ran into the lakes raised the
+-- water and flooded the crossbar.
+local PINCH_OVERLAP = 1
+local PINCH_DEPTH = 2
+local PINCH_LENGTH = 3
+local WATER_CLEARANCE = 2
 -- One fishing spot every this many squares along each shore of the crossbar.
 local FISH_SPACING = 3
 local FOREST_CHANCE = 0.03
@@ -106,13 +112,45 @@ for col = crossbar_first, crossbar_last do
 	end
 end
 
--- Each neck is the ridge from edge to edge of the map but for a pass in the middle.
+-- Each neck is water across the crossbar but for a land bridge in the middle.
 local gap_first = middle - math.floor((NECK_WIDTH - 1) / 2)
 local gap_last = gap_first + NECK_WIDTH - 1
 for _, neck in ipairs({ { left_neck_first, left_neck_last }, { right_neck_first, right_neck_last } }) do
 	for col = neck[1], neck[2] do
-		for row = 1, gridSize do
+		for row = crossbar_top, crossbar_bottom do
 			if row < gap_first or row > gap_last then
+				Set(row, col, water)
+			end
+		end
+	end
+end
+
+-- The pinches, only where no water, shore or fish lies within WATER_CLEARANCE squares.
+local function ClearOfWater(row, col)
+	for r = row - WATER_CLEARANCE, row + WATER_CLEARANCE do
+		for c = col - WATER_CLEARANCE, col + WATER_CLEARANCE do
+			if r >= 1 and r <= gridSize and c >= 1 and c <= gridSize then
+				local terrain = terrainLayoutResult[r][c].terrainType
+				if terrain == water or terrain == shore or terrain == fish then
+					return false
+				end
+			end
+		end
+	end
+	return true
+end
+-- The first column of each pinch, on the upright side and on the crossbar side of both necks.
+local pinch_cols = {
+	upright - WATER_CLEARANCE - PINCH_DEPTH + 1,
+	crossbar_first + WATER_CLEARANCE,
+	crossbar_last - WATER_CLEARANCE - PINCH_DEPTH + 1,
+	right_neck_last + WATER_CLEARANCE + 1,
+}
+for _, first_col in ipairs(pinch_cols) do
+	for col = first_col, first_col + PINCH_DEPTH - 1 do
+		for row = gap_first - PINCH_LENGTH + PINCH_OVERLAP, gap_last + PINCH_LENGTH - PINCH_OVERLAP do
+			local in_mouth = row >= gap_first + PINCH_OVERLAP and row <= gap_last - PINCH_OVERLAP
+			if not in_mouth and row >= 1 and row <= gridSize and col >= 1 and col <= gridSize and ClearOfWater(row, col) then
 				Set(row, col, ridge)
 			end
 		end

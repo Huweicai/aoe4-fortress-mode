@@ -1,7 +1,7 @@
 ﻿ID,Pipeline,PipelineStage,Notes,TranslationNotes,Tags,Text
 1,,,Mod name.,,,双桥要塞 · Fortress Twin Bridge
-2,,,Mod description.,,,"两岸隔着深水相望，两座长桥相连，桥中间还有一段连桥。 / Two shores face each other across deep water, joined by two long bridges with a link between them."
+2,,,Mod description.,,,"两岸隔着深水相望，只有两座平行的长桥相连。 / Two shores face each other across deep water, joined only by two parallel long bridges."
 3,,,Map name.,,,双桥要塞 · Fortress Twin Bridge
 4,,,Lobby note.,,,1 号位所在的队伍在左岸 / The team of the first player starts on the left shore
-5,,,Lobby note.,,,连桥可以让军队在两座桥之间调动 / The link lets armies move from one bridge to the other
-6,,,Lobby description.,,,"两座长桥横跨深水，中间一段连桥把它们连在一起。三座圣地分别位于两座桥的中点和连桥上，谁控制了中路，谁就掌握了主动。 / Two long bridges cross the deep water, tied together by a link halfway across. Three sacred sites lie on the bridges and the link: whoever holds the middle holds the initiative."
+5,,,Lobby note.,,,两座桥互不相通，过了河才能换路 / The bridges do not meet: armies change bridge only on land
+6,,,Lobby description.,,,"两座长桥横跨深水，彼此隔水相望，各有一座圣地坐落在桥的正中。两路同时告急时，兵力如何分配决定了胜负。 / Two long bridges cross the deep water side by side, each with a sacred site at its middle. When both come under attack at once, how the army is split decides the battle."

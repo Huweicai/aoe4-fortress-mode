@@ -50,10 +50,10 @@ TEXTS = {
         "一座狭长的陆桥横跨深水，是两岸之间唯一的通路。桥两侧的水域与浅滩让海军同样举足轻重，桥中央的圣地更是必争之地。 / A long, narrow land bridge across deep water is the only way between the shores. The waters on either side make a navy just as decisive, and the sacred site at its middle is fiercely contested.",
     ),
     "fortress_twin_bridge": (
-        "两岸隔着深水相望，两座长桥相连，桥中间还有一段连桥。 / Two shores face each other across deep water, joined by two long bridges with a link between them.",
+        "两岸隔着深水相望，只有两座平行的长桥相连。 / Two shores face each other across deep water, joined only by two parallel long bridges.",
         "1 号位所在的队伍在左岸 / The team of the first player starts on the left shore",
-        "连桥可以让军队在两座桥之间调动 / The link lets armies move from one bridge to the other",
-        "两座长桥横跨深水，中间一段连桥把它们连在一起。三座圣地分别位于两座桥的中点和连桥上，谁控制了中路，谁就掌握了主动。 / Two long bridges cross the deep water, tied together by a link halfway across. Three sacred sites lie on the bridges and the link: whoever holds the middle holds the initiative.",
+        "两座桥互不相通，过了河才能换路 / The bridges do not meet: armies change bridge only on land",
+        "两座长桥横跨深水，彼此隔水相望，各有一座圣地坐落在桥的正中。两路同时告急时，兵力如何分配决定了胜负。 / Two long bridges cross the deep water side by side, each with a sacred site at its middle. When both come under attack at once, how the army is split decides the battle.",
     ),
     "fortress_hill": (
         "一座平缓的小山被护城河环绕，只有几座陆桥通往山顶。 / A gentle hill ringed by a moat, reached only by a few land bridges.",

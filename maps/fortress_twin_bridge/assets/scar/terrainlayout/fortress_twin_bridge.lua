@@ -1,12 +1,11 @@
 -- Fortress Twin Bridge: two teams on the uprights of a double H, joined by two long, narrow land bridges with deep
--- water all round, and a short link between the bridges halfway across. The first team starts on the left upright,
--- everyone else on the right one.
+-- water all round. The first team starts on the left upright, everyone else on the right one.
 --
 --   +------+~~~~~~~~~~~~~~~~+------+
 --   |  A1  ========H=========  B1  |   = : the bridges
---   |      |~~~~~~~ |~~~~~~~|      |   | : the link, where attackers can switch bridges
---   |  A2  |~~~~~~~ H ~~~~~~|  B2  |   H : sacred sites
---   |      |~~~~~~~ |~~~~~~~|      |
+--   |      |~~~~~~~~~~~~~~~~|      |   H : sacred sites
+--   |  A2  |~~~~~~~~~~~~~~~~|  B2  |
+--   |      |~~~~~~~~~~~~~~~~|      |
 --   |  A3  ========H=========  B3  |
 --   +------+~~~~~~~~~~~~~~~~+------+
 
@@ -18,7 +17,6 @@ local UPRIGHT_SHARE = 0.24
 local BRIDGE_WIDTH = 3
 -- Where the two bridges run, as shares of the map height.
 local BRIDGE_ROWS = { 0.3, 0.7 }
-local LINK_WIDTH = 3
 -- One fishing spot every this many squares down each shore.
 local FISH_SPACING = 3
 
@@ -59,8 +57,6 @@ for _, share in ipairs(BRIDGE_ROWS) do
 	local first = math.floor(gridSize * share + 0.5) - math.floor((BRIDGE_WIDTH - 1) / 2)
 	table.insert(bridges, { first = first, last = first + BRIDGE_WIDTH - 1, centre = first + math.floor((BRIDGE_WIDTH - 1) / 2) })
 end
-local link_first = middle - math.floor((LINK_WIDTH - 1) / 2)
-local link_last = link_first + LINK_WIDTH - 1
 
 local function OnBridge(row, margin)
 	for _, bridge in ipairs(bridges) do
@@ -74,10 +70,7 @@ end
 for row = 1, gridSize do
 	if not OnBridge(row, 0) then
 		for col = water_first, water_last do
-			local on_link = col >= link_first and col <= link_last and row > bridges[1].last and row < bridges[2].first
-			if not on_link then
-				Set(row, col, water)
-			end
+			Set(row, col, water)
 		end
 	end
 end
@@ -115,7 +108,7 @@ Set(gridSize - 1, 2, tt_stone_large)
 Set(2, gridSize - 1, tt_gold_large)
 Set(gridSize - 1, gridSize - 1, tt_stone_large)
 
--- Three sacred sites, as the official maps have: one in the middle and a pair on either side.
+-- Sacred sites, halfway along each bridge.
 -- Each keeps SACRED_CLEARANCE squares from every start, trying a few squares round the wanted spot.
 local SACRED_CLEARANCE = 4
 local function NearStart(row, col)
@@ -143,7 +136,5 @@ local function OnLand(row, col)
 	local terrain = terrainLayoutResult[row][col].terrainType
 	return terrain ~= water and terrain ~= shore and terrain ~= fish
 end
--- One halfway along each bridge and one where the link meets in the middle, all three out in the open.
 PlaceSacredSite(bridges[1].centre, middle, OnLand)
 PlaceSacredSite(bridges[2].centre, middle, OnLand)
-PlaceSacredSite(middle, middle, OnLand)
