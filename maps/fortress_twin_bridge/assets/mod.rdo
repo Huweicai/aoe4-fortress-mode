@@ -1,0 +1,28 @@
+<DataWarehouse>
+	<!--Mod/-->
+	<DataObject Name="fortress_twin_bridge" Type="Mod" Id="6719052554233850889" Version="1">
+		<DataProperty Name="m_description" Type="Object">
+			<DataValue Name="util::ReflectLocString">6719052558869852701</DataValue>
+			<!--Mod/util::ReflectLocString/-->
+			<DataObject Name="" Type="util::ReflectLocString" Id="6719052558869852701" OwnerId="6719052554233850889">
+				<DataProperty Name="m_modPart2" Type="UInt32" Value="3865018782"/>
+				<DataProperty Name="m_modPart3" Type="UInt32" Value="1711162722"/>
+				<DataProperty Name="m_modPart0" Type="UInt32" Value="3041512511"/>
+				<DataProperty Name="m_modPart1" Type="UInt32" Value="1247817824"/>
+				<DataProperty Name="m_locStringKey" Type="Int32" Value="2"/>
+			</DataObject>
+		</DataProperty>
+		<DataProperty Name="m_name" Type="Object">
+			<DataValue Name="util::ReflectLocString">6719052557588022809</DataValue>
+			<!--Mod/util::ReflectLocString/-->
+			<DataObject Name="" Type="util::ReflectLocString" Id="6719052557588022809" OwnerId="6719052554233850889">
+				<DataProperty Name="m_modPart2" Type="UInt32" Value="3865018782"/>
+				<DataProperty Name="m_modPart3" Type="UInt32" Value="1711162722"/>
+				<DataProperty Name="m_modPart0" Type="UInt32" Value="3041512511"/>
+				<DataProperty Name="m_modPart1" Type="UInt32" Value="1247817824"/>
+				<DataProperty Name="m_locStringKey" Type="Int32" Value="1"/>
+			</DataObject>
+		</DataProperty>
+	</DataObject>
+</DataWarehouse>
+
