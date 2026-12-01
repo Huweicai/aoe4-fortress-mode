@@ -46,16 +46,19 @@ def layout(map_name, library, seed):
 
 
 def cover(title, rows):
-    """The map in the game's own icon style, full bleed, with only the title in gold lettering."""
+    """The map in the game's own icon style, full bleed, with the title small in the bottom right corner."""
     art = map_art.draw_map(rows, WIDTH)
     top = (WIDTH - HEIGHT) // 2
     canvas = art.crop((0, top, WIDTH, top + HEIGHT))
-    # Darken towards the middle band so the title reads over the map.
+    margin = 56
+    font = art_title._fit(title, 80, WIDTH * 0.38)
+    size, width = font.size, font.getlength(title)
+    # A soft shadow in the corner, just enough for the title to read over the map.
     shade = Image.new("L", (WIDTH, HEIGHT), 0)
-    ImageDraw.Draw(shade).rectangle([0, HEIGHT * 0.36, WIDTH, HEIGHT * 0.64], fill=150)
-    shade = shade.filter(ImageFilter.GaussianBlur(90))
+    ImageDraw.Draw(shade).ellipse([WIDTH - width - margin * 3, HEIGHT - size * 2.2, WIDTH + margin * 2, HEIGHT + size * 1.2], fill=170)
+    shade = shade.filter(ImageFilter.GaussianBlur(50))
     canvas.paste(Image.new("RGB", canvas.size, (6, 10, 20)), (0, 0), shade)
-    art_title.draw_title(canvas, title, (WIDTH // 2, HEIGHT // 2), 190, WIDTH - 240)
+    art_title.draw_title(canvas, title, (WIDTH - margin - width / 2, HEIGHT - margin - size / 2), size, width + 1)
     return canvas
 
 
