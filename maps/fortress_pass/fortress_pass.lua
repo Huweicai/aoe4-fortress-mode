@@ -1,5 +1,5 @@
 -- Fortress Pass: the smaller team holds walled basins in the north, each with one narrow gap; the other team starts on
--- the open plain to the south. Made for Fortress Mode (two humans against AIs), but plays as any team game.
+-- the open plain to the south.
 --
 --   north edge
 --   +----------+---+----------+

@@ -1,7 +1,8 @@
 """Draws a map layout in the style of the game's own map icons: gold line art on a dark navy cloth.
 
 The layout is the ASCII grid printed by maps/tests/preview.lua:
-  . plains   h hills   T forest   # cliffs   ~ deep water   , plateau   G gold   S stone   digits player starts
+  . plains   h hills   T forest   # mountains   ~ s f water   , plateau   G gold   H sacred site
+  Player starts, stone and fish are left out, as on the official icons.
 """
 import math
 import random
@@ -14,11 +15,9 @@ NAVY = (14, 22, 40)
 NAVY_LIGHT = (24, 36, 62)
 GOLD = (222, 178, 92)
 GOLD_DARK = (150, 112, 52)
-WATER = (36, 78, 128)
-WATER_DEEP = (22, 50, 92)
-STONE = (168, 170, 176)
-DEFENDER = (92, 170, 255)
-ATTACKER = (232, 72, 60)
+WATER = (40, 92, 150)
+WATER_DEEP = (20, 48, 90)
+WATER_LIGHT = (70, 124, 184)
 
 # Drawn this many times larger, then scaled down, for smooth lines.
 SUPERSAMPLE = 3
@@ -94,43 +93,121 @@ def _gold_layer(image, mask, colour=GOLD, alpha=255):
     image.paste(layer, (0, 0), mask.point(lambda v: v * alpha // 255))
 
 
-def _water(image, rows, cell, rng):
+def _bridges(rows):
+    """Land squares that cross water: narrow strips that closing the water over them would fill.
+
+    Returns {(row, col): horizontal}, where horizontal means the bridge runs along the row, as when water lies
+    above and below it.
+    """
+    cells = len(rows)
+    water = np.array([[char in "~sf" for char in line] for line in rows])
+    reach = 3
+    padded = np.pad(water, reach, constant_values=False)
+    grown = np.zeros_like(water)
+    for dr in range(-reach, reach + 1):
+        for dc in range(-reach, reach + 1):
+            grown |= padded[reach + dr:reach + dr + cells, reach + dc:reach + dc + cells]
+    padded = np.pad(grown, reach, constant_values=True)
+    closed = np.ones_like(water)
+    for dr in range(-reach, reach + 1):
+        for dc in range(-reach, reach + 1):
+            closed &= padded[reach + dr:reach + dr + cells, reach + dc:reach + dc + cells]
+
+    def near(r, c, dr, dc):
+        for k in range(1, reach + 1):
+            rr, cc = r + dr * k, c + dc * k
+            if 0 <= rr < cells and 0 <= cc < cells and water[rr][cc]:
+                return 1
+        return 0
+
+    found = {}
+    for r, c in zip(*np.nonzero(closed & ~water)):
+        r, c = int(r), int(c)
+        found[(r, c)] = near(r, c, -1, 0) + near(r, c, 1, 0) >= near(r, c, 0, -1) + near(r, c, 0, 1)
+    return found
+
+
+def _components(cells):
+    left, groups = set(cells), []
+    while left:
+        stack, group = [left.pop()], []
+        while stack:
+            r, c = stack.pop()
+            group.append((r, c))
+            for n in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if n in left:
+                    left.remove(n)
+                    stack.append(n)
+        groups.append(group)
+    return groups
+
+
+def _water(image, rows, cell, rng, bridges):
     mask = _mask(rows, "~sf", image.size[0], 0)
     if not mask.getbbox():
         return
-    mask = _organic(mask, cell, rng)
-    depth = mask.filter(ImageFilter.GaussianBlur(cell * 1.2))
-    water = Image.composite(Image.new("RGB", image.size, WATER_DEEP), Image.new("RGB", image.size, WATER), depth)
+    # Bridges are drawn over the water, as on the official river maps.
+    draw = ImageDraw.Draw(mask)
+    for r, c in bridges:
+        draw.rectangle([c * cell - 1, r * cell - 1, (c + 1) * cell + 1, (r + 1) * cell + 1], fill=255)
+    mask = _organic(mask, cell, rng, wobble=0.8)
+    # Lighter in open water and darker under the banks, with the cloth showing through.
+    shadow = ImageChops.invert(mask).filter(ImageFilter.MaxFilter(int(cell * 0.5) | 1))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(cell * 0.5))
+    water = Image.composite(Image.new("RGB", image.size, WATER_DEEP), Image.new("RGB", image.size, WATER), shadow)
+    weave = Image.effect_noise(image.size, 40).convert("L").point(lambda v: 255 if v > 150 else 0)
+    water.paste(Image.new("RGB", image.size, WATER_LIGHT), (0, 0), weave.point(lambda v: v * 50 // 255))
     image.paste(water, (0, 0), mask)
-    # A thick gold shore and a thin line a little way out, as on the official lake icons.
-    _gold_layer(image, _outline(mask, int(cell * 0.32)))
-    ring = _outline(mask.filter(ImageFilter.MaxFilter(int(cell * 0.6) | 1)), max(3, int(cell * 0.08)))
-    _gold_layer(image, ring, alpha=120)
+    _gold_layer(image, _outline(mask, max(3, int(cell * 0.16))))
     draw = ImageDraw.Draw(image, "RGBA")
+    width = max(2, int(cell * 0.05))
     for r, c in _cells(rows, "~sf"):
-        if rng.random() < 0.18:
+        if rng.random() < 0.05:
             x, y = (c + rng.random()) * cell, (r + rng.random()) * cell
-            for k in range(3):
-                yy = y + k * cell * 0.16
-                points = [(x + t * cell * 0.12, yy + math.sin(t * 1.6) * cell * 0.05) for t in range(6)]
-                draw.line(points, fill=GOLD + (110,), width=max(2, int(cell * 0.04)))
+            for k in range(2):
+                yy, xx = y + k * cell * 0.3, x + k * cell * 0.45
+                points = [(xx + t * cell * 0.2, yy + math.sin(t * 1.3) * cell * 0.08) for t in range(9)]
+                draw.line(points, fill=GOLD + (150,), width=width)
 
 
-def _fish(image, rows, cell):
+def _draw_bridges(image, bridges, cell):
+    """Wooden bridges as on the official icons: two gold rails with planks across them."""
     draw = ImageDraw.Draw(image)
-    line = max(2, int(cell * 0.06))
-    for r, c in _cells(rows, "f"):
-        x, y = (c + 0.5) * cell, (r + 0.5) * cell
-        draw.ellipse([x - cell * 0.35, y - cell * 0.15, x + cell * 0.2, y + cell * 0.15], outline=GOLD, width=line)
-        draw.polygon([(x + cell * 0.2, y), (x + cell * 0.45, y - cell * 0.18), (x + cell * 0.45, y + cell * 0.18)], outline=GOLD)
+    rail = max(3, int(cell * 0.09))
+    plank = max(2, int(cell * 0.06))
+    # Bridges along columns first, so those along rows lie on top where they meet.
+    for horizontal in (False, True):
+        for group in _components([square for square, along_row in bridges.items() if along_row == horizontal]):
+            r0, r1 = min(r for r, _ in group), max(r for r, _ in group) + 1
+            c0, c1 = min(c for _, c in group), max(c for _, c in group) + 1
+            if horizontal:
+                x0, x1 = c0 * cell - cell * 0.4, c1 * cell + cell * 0.4
+                y0, y1 = r0 * cell + cell * 0.25, r1 * cell - cell * 0.25
+            else:
+                x0, x1 = c0 * cell + cell * 0.25, c1 * cell - cell * 0.25
+                y0, y1 = r0 * cell - cell * 0.4, r1 * cell + cell * 0.4
+            draw.rectangle([x0, y0, x1, y1], fill=NAVY)
+            step = cell * 0.7
+            if horizontal:
+                for k in range(int((x1 - x0) / step) + 1):
+                    x = x0 + cell * 0.15 + k * step
+                    draw.line([(x, y0), (x, y1)], fill=GOLD_DARK, width=plank)
+                for y in (y0, y1):
+                    draw.line([(x0, y), (x1, y)], fill=GOLD, width=rail)
+            else:
+                for k in range(int((y1 - y0) / step) + 1):
+                    y = y0 + cell * 0.15 + k * step
+                    draw.line([(x0, y), (x1, y)], fill=GOLD_DARK, width=plank)
+                for x in (x0, x1):
+                    draw.line([(x, y0), (x, y1)], fill=GOLD, width=rail)
 
 
 def _peak(draw, x, y, height, width, line):
     left, top, right = (x - width / 2, y), (x, y - height), (x + width / 2, y)
     draw.line([left, top, right], fill=GOLD, width=line, joint="curve")
     # Hatching on the shaded side.
-    for k in range(1, 5):
-        t = k / 5
+    for k in range(1, 7):
+        t = k / 7
         sx, sy = x + width / 2 * t, y - height * (1 - t)
         draw.line([(sx, sy), (sx - width * 0.18, sy + height * 0.22)], fill=GOLD_DARK, width=max(1, line // 2))
 
@@ -141,11 +218,10 @@ def _mountains(image, rows, cell, rng):
     line = max(3, int(cell * 0.09))
     peaks = []
     for r, c in _cells(rows, "#"):
-        for _ in range(2):
-            if rng.random() < 0.6:
-                peaks.append(((r + rng.uniform(0.5, 1.1)) * cell, (c + rng.uniform(0.1, 0.9)) * cell))
+        if rng.random() < 0.3:
+            peaks.append(((r + rng.uniform(0.6, 1.0)) * cell, (c + rng.uniform(0.2, 0.8)) * cell))
     for y, x in sorted(peaks):
-        height, width = cell * rng.uniform(1.0, 1.6), cell * rng.uniform(0.9, 1.3)
+        height, width = cell * rng.uniform(1.6, 2.4), cell * rng.uniform(1.8, 2.4)
         draw.polygon([(x - width / 2, y), (x, y - height), (x + width / 2, y)], fill=NAVY)
         _peak(draw, x, y, height, width, line)
 
@@ -172,24 +248,48 @@ def _hills(image, rows, cell, rng):
             draw.line([(hx, y - cell * 0.08), (hx + cell * 0.08, y + cell * 0.06)], fill=GOLD_DARK, width=max(1, line // 2))
 
 
-def _trees(image, rows, cell, rng):
+def _broadleaf(draw, x, y, size, line):
+    radius = size * 0.36
+    draw.ellipse([x - radius, y - size * 0.95, x + radius, y - size * 0.25], outline=GOLD, width=line)
+    draw.line([(x, y - size * 0.25), (x, y)], fill=GOLD, width=line)
+
+
+def _conifer(draw, x, y, size, line):
+    w = size * 0.28
+    draw.line([(x - w, y - size * 0.22), (x, y - size), (x + w, y - size * 0.22), (x - w, y - size * 0.22)],
+              fill=GOLD, width=line, joint="curve")
+    draw.line([(x, y - size * 0.22), (x, y)], fill=GOLD, width=line)
+
+
+def _near(square, squares, reach=2):
+    r, c = square
+    return any((r + dr, c + dc) in squares for dr in range(-reach, reach + 1) for dc in range(-reach, reach + 1))
+
+
+def _trees(image, rows, cell, rng, bridges):
+    """Small groves of mixed outline trees, as on the official icons, back trees first."""
     draw = ImageDraw.Draw(image)
-    line = max(3, int(cell * 0.07))
-    for r, c in _cells(rows, "T"):
-        x, y = (c + rng.uniform(0.25, 0.75)) * cell, (r + rng.uniform(0.25, 0.75)) * cell
-        radius = cell * rng.uniform(0.32, 0.46)
-        draw.ellipse([x - radius, y - radius * 1.2, x + radius, y + radius * 0.4], outline=GOLD, width=line)
-        draw.line([(x, y + radius * 0.4), (x, y + radius * 1.2)], fill=GOLD, width=line)
+    line = max(2, int(cell * 0.07))
+    trees = []
+    groves = list(_cells(rows, "T"))
+    # The official icons scatter a few groves over open ground as well.
+    groves += [square for square in _cells(rows, ".") if not _near(square, bridges) and rng.random() < 0.012]
+    for r, c in groves:
+        for _ in range(rng.choice((2, 2, 3))):
+            trees.append(((r + rng.uniform(0.3, 1.2)) * cell, (c + rng.uniform(-0.4, 1.4)) * cell, rng.random() < 0.5))
+    for y, x, broad in sorted(trees):
+        size = cell * rng.uniform(1.2, 1.5)
+        (_broadleaf if broad else _conifer)(draw, x, y, size, line)
 
 
-def _grass(image, rows, cell, rng):
+def _grass(image, rows, cell, rng, bridges):
     draw = ImageDraw.Draw(image, "RGBA")
-    line = max(1, int(cell * 0.035))
+    line = max(2, int(cell * 0.05))
     for r, c in _cells(rows, ".,"):
-        if rng.random() < 0.08:
+        if (r, c) not in bridges and rng.random() < 0.035:
             x, y = (c + rng.random()) * cell, (r + rng.random()) * cell
-            for dx in (-0.08, 0, 0.08):
-                draw.line([(x + dx * cell, y), (x + dx * cell * 1.6, y - cell * 0.12)], fill=GOLD + (150,), width=line)
+            for dx, h in ((-0.16, 0.2), (0, 0.3), (0.16, 0.2)):
+                draw.line([(x + dx * cell * 0.4, y), (x + dx * cell, y - h * cell)], fill=GOLD + (200,), width=line)
 
 
 def _gold(draw, x, y, cell):
@@ -203,66 +303,41 @@ def _gold(draw, x, y, cell):
 
 
 def _shrine(draw, x, y, cell):
-    """A sacred site: a stepped gold platform with a pole and pennant, as on the official icons."""
-    line = max(2, int(cell * 0.07))
-    w = cell * 1.1
-    for k, width in enumerate((1.0, 0.75, 0.5)):
-        top = y + cell * 0.3 - k * cell * 0.18
-        draw.rectangle([x - w * width / 2, top - cell * 0.16, x + w * width / 2, top], outline=GOLD, width=line)
-    pole_top = y - cell * 1.1
-    draw.line([(x, y - cell * 0.24), (x, pole_top)], fill=GOLD, width=line)
-    draw.polygon([(x, pole_top), (x + cell * 0.45, pole_top + cell * 0.14), (x, pole_top + cell * 0.28)], fill=GOLD)
-    for angle in range(0, 360, 45):
+    """A sacred site as the official icons draw it: a flat two-tier plinth with a torch, its rays and a small flag."""
+    line = max(2, int(cell * 0.06))
+    draw.rectangle([x - cell * 0.6, y + cell * 0.14, x + cell * 0.6, y + cell * 0.34], fill=NAVY, outline=GOLD, width=line)
+    draw.rectangle([x - cell * 0.42, y - cell * 0.02, x + cell * 0.42, y + cell * 0.14], fill=NAVY, outline=GOLD, width=line)
+    for px in (-0.45, 0.45):
+        draw.line([(x + cell * px, y + cell * 0.14), (x + cell * px, y + cell * 0.34)], fill=GOLD, width=max(1, line // 2))
+    top = y - cell * 0.85
+    draw.line([(x, y - cell * 0.02), (x, top)], fill=GOLD, width=line)
+    draw.polygon([(x, top + cell * 0.12), (x + cell * 0.3, top + cell * 0.22), (x, top + cell * 0.32)], fill=GOLD)
+    flame = top - cell * 0.12
+    draw.ellipse([x - cell * 0.07, flame - cell * 0.1, x + cell * 0.07, flame + cell * 0.08], fill=(255, 226, 150))
+    for angle in range(-170, 10, 20):
         dx, dy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-        draw.line([(x + dx * cell * 0.25, pole_top - cell * 0.1 + dy * cell * 0.25),
-                   (x + dx * cell * 0.42, pole_top - cell * 0.1 + dy * cell * 0.42)], fill=GOLD, width=max(1, line // 2))
+        draw.line([(x + dx * cell * 0.17, flame + dy * cell * 0.17), (x + dx * cell * 0.3, flame + dy * cell * 0.3)],
+                  fill=GOLD, width=max(1, line // 2))
 
 
-def _stone(draw, x, y, cell):
-    r = cell * 0.42
-    blob = [(x - r, y + r * 0.4), (x - r * 0.7, y - r * 0.3), (x - r * 0.1, y - r * 0.7), (x + r * 0.6, y - r * 0.45),
-            (x + r, y + r * 0.2), (x + r * 0.5, y + r * 0.55), (x - r * 0.4, y + r * 0.6)]
-    draw.polygon(blob, fill=STONE, outline=(90, 92, 100))
-    draw.line([(x - r * 0.2, y - r * 0.2), (x + r * 0.3, y + r * 0.1)], fill=(120, 122, 130), width=max(1, int(cell * 0.05)))
-
-
-def _keep(draw, x, y, cell, colour):
-    """A small gold keep with a coloured banner: the colour tells defenders from attackers."""
-    w, h = cell * 1.1, cell * 0.8
-    line = max(2, int(cell * 0.07))
-    base = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
-    draw.rectangle(base, fill=NAVY, outline=GOLD, width=line)
-    for k in range(4):
-        mx = x - w / 2 + k * w / 3.0
-        draw.rectangle([mx - w * 0.08, y - h / 2 - h * 0.22, mx + w * 0.08, y - h / 2], fill=GOLD)
-    draw.rectangle([x - w * 0.12, y, x + w * 0.12, y + h / 2], fill=GOLD)
-    pole = x + w * 0.05
-    draw.line([(pole, y - h / 2), (pole, y - h * 1.55)], fill=GOLD, width=line)
-    draw.polygon([(pole, y - h * 1.55), (pole + w * 0.6, y - h * 1.35), (pole, y - h * 1.15)], fill=colour, outline=GOLD)
-
-
-def draw_map(rows, size, defenders, seed=7):
+def draw_map(rows, size, seed=7):
     """Returns a square RGB image of the layout, size pixels wide."""
     rng = random.Random(seed)
     # Large images need less supersampling for smooth lines, and the full amount would take minutes.
-    big = size * max(1, min(SUPERSAMPLE, 1600 // size))
+    big = size * max(1, min(SUPERSAMPLE, 3000 // size))
     cell = big / len(rows)
+    bridges = _bridges(rows)
     image = _cloth(big, rng)
     _plateau(image, rows, cell)
-    _grass(image, rows, cell, rng)
-    _water(image, rows, cell, rng)
+    _grass(image, rows, cell, rng, bridges)
+    _water(image, rows, cell, rng, bridges)
+    _draw_bridges(image, bridges, cell)
     _mountains(image, rows, cell, rng)
-    _fish(image, rows, cell)
     _hills(image, rows, cell, rng)
-    _trees(image, rows, cell, rng)
+    _trees(image, rows, cell, rng, bridges)
     draw = ImageDraw.Draw(image)
     for r, c in _cells(rows, "G"):
-        _gold(draw, (c + 0.5) * cell, (r + 0.6) * cell, cell * 1.6)
-    for r, c in _cells(rows, "S"):
-        _stone(draw, (c + 0.5) * cell, (r + 0.5) * cell, cell * 1.6)
+        _gold(draw, (c + 0.5) * cell, (r + 0.6) * cell, cell * 2.2)
     for r, c in _cells(rows, "H"):
-        _shrine(draw, (c + 0.5) * cell, (r + 0.5) * cell, cell * 1.6)
-    for r, c in _cells(rows, "0123456789"):
-        colour = DEFENDER if rows[r][c] in defenders else ATTACKER
-        _keep(draw, (c + 0.5) * cell, (r + 0.5) * cell, cell * 1.7, colour)
+        _shrine(draw, (c + 0.5) * cell, (r + 0.5) * cell, cell * 2.4)
     return image.resize((size, size), Image.LANCZOS)

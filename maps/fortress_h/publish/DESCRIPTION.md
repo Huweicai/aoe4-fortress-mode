@@ -17,12 +17,9 @@
 | 资源 | 标准开局资源，横梁两端各多一座金矿和石矿 |
 | 圣地 | 3 座：横梁中央一座在守方身后，左右竖边靠陆桥各一座在攻方那边 |
 
-### 怎么玩
+### 小贴士
 
-- 推荐配合游戏模式 **《堡垒模式》**：2 个真人 + 若干 AI，AI 会一波波攻城。
-- 也可以当普通的团队对战图：人少的一方守，人多的一方攻。
 - 地图大小选中等或以上，横梁会更宽敞。
-- 所有真人放在同一队，AI 放在另一队。
 
 ---
 
@@ -41,9 +38,6 @@
 | Resources | The standard start, plus an extra gold and stone deposit at each end of the crossbar |
 | Sacred sites | Three: one in the middle of the crossbar behind the defenders, and one on each upright by its bridge, on the attackers' side |
 
-### How to play
+### Tips
 
-- Made for the **Fortress Mode** game mode: two humans against AIs that send siege waves.
-- Also works as a plain team game: the smaller team defends, the larger one attacks.
 - Medium size or larger gives the crossbar more room.
-- Put all humans on one team and all AIs on the other.

@@ -17,12 +17,9 @@
 | 水域 | 护城河是深水，走不过去；盆地一侧有浅滩，可以捕鱼、造码头 |
 | 资源 | 标准开局资源，盆地后方多一座金矿和石矿，前期不用出门 |
 
-### 怎么玩
+### 小贴士
 
-- 推荐配合游戏模式 **《堡垒模式》**：2 个真人 + 若干 AI，AI 会一波波攻城。
-- 也可以当普通的团队对战图：人少的一方守，人多的一方攻。
 - 1 个守方就是一座大盆地加一座陆桥；3 个守方就是三座盆地。
-- 所有真人放在同一队，AI 放在另一队。
 
 ---
 
@@ -41,9 +38,6 @@
 | Water | The moat is deep: no wading, but the basin side has a shore for fishing and docks |
 | Resources | The standard start, plus an extra gold and stone deposit at the back of each basin |
 
-### How to play
+### Tips
 
-- Made for the **Fortress Mode** game mode: two humans against AIs that send siege waves.
-- Also works as a plain team game: the smaller team defends, the larger one attacks.
 - One defender gets one big basin with one bridge; three defenders get three basins.
-- Put all humans on one team and all AIs on the other.

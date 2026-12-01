@@ -34,37 +34,38 @@ CHARACTERISTICS = {
     "fortress_twin_bridge": ["choke_point", "lanes", "limited_naval"],
 }
 PLAYSTYLE_TAGS = ["casual"]
-# Mod description, two lobby notes and the lobby description, each in Chinese then English.
+# Mod description, two lobby notes and the lobby description, each in Chinese then English, in the voice of the
+# official maps.
 TEXTS = {
     "fortress_h": (
-        "背靠背守住 H 的横梁：上下是深湖，左右各一座陆桥，AI 从两侧压上来。为《堡垒模式》设计，也可当普通团队图。 / Hold the crossbar of an H back to back: deep lakes above and below, one land bridge at each end, attackers from both sides. Made for Fortress Mode; works as any team game.",
-        "人少的一队守横梁，人多的一队从两侧进攻 / The smaller team holds the crossbar; the larger one attacks from both sides",
-        "真人放同一队，AI 放另一队 / Put humans on one team and AIs on the other",
-        "背靠背守住 H 的横梁。横梁上下是深湖，可以捕鱼，左右各有一座陆桥。攻方分在左右两条竖边，同时压过来。 / Hold the crossbar of an H back to back. Deep lakes above and below are good for fishing, and each end has one land bridge. The attackers are split between the two uprights and come from both sides.",
+        "一座 H 形的狭长高地，上下两片深湖把它与两侧隔开，只有两道窄隘口相通。 / A narrow highland shaped like an H, cut off by two deep lakes, with only two narrow passes to the lands on either side.",
+        "人数较少的队伍出生在横梁上 / The smaller team starts on the crossbar",
+        "两道隘口穿过低矮的山脊，易守难攻 / Both passes cut through a low ridge and are easy to hold",
+        "横梁上下是两片深湖，湖中鱼群丰富；两端各有一道穿过山脊的窄隘口。守住隘口，便守住了整片高地。 / Two deep lakes rich in fish lie above and below the crossbar, and a narrow pass through a low ridge opens at each end. Hold the passes and the highland is yours.",
     ),
     "fortress_bridge": (
-        "两队各守一岸，中间只有一座窄长的陆桥，两侧全是深水。为《堡垒模式》设计，也可当普通团队图。 / Two teams on opposite shores, joined only by one long, narrow land bridge with deep water on both sides. Made for Fortress Mode; works as any team game.",
-        "1 号位所在的队伍在左岸，其他队伍在右岸 / The first player's team takes the left shore, everyone else the right",
-        "真人放同一队并占 1 号位，AI 放另一队 / Put humans on one team, with you in slot 1, and AIs on the other",
-        "两边各守一岸，中间只有一座约 48 米宽的陆桥，两侧是深水，停在一侧的战舰能打到大半座桥。两岸都有浅滩和鱼群。 / One shore each and a single land bridge about 48 m wide between, with deep water on both sides; a warship on one side covers most of it. Both shores have shallows and fish.",
-    ),
-    "fortress_hill": (
-        "大家一起守护城河围着的中央小山，每位守方一对相邻的陆桥。为《堡垒模式》设计，也可当普通团队图。 / Hold the moated hill in the middle together, with a pair of close land bridges for each defender. Made for Fortress Mode; works as any team game.",
-        "人少的一队守中央小山，人多的一队从四周进攻 / The smaller team holds the hill; the larger one attacks from all around",
-        "真人放同一队，AI 放另一队 / Put humans on one team and AIs on the other",
-        "守方聚在中央一座平缓的小山上，四周是护城河，每人一对相邻的陆桥。攻方分布在地图四角。 / The defenders start together on a gentle hill ringed by a moat, with a pair of close land bridges each. The attackers start in the corners.",
+        "两岸隔着深水相望，唯一的通道是一座狭长的陆桥。 / Two shores face each other across deep water, joined only by one long, narrow land bridge.",
+        "1 号位所在的队伍在左岸 / The team of the first player starts on the left shore",
+        "战舰停在桥侧，能覆盖大半座桥 / Warships beside the bridge can reach most of its length",
+        "一座狭长的陆桥横跨深水，是两岸之间唯一的通路。桥两侧的水域与浅滩让海军同样举足轻重，桥中央的圣地更是必争之地。 / A long, narrow land bridge across deep water is the only way between the shores. The waters on either side make a navy just as decisive, and the sacred site at its middle is fiercely contested.",
     ),
     "fortress_twin_bridge": (
-        "两队各守一岸，中间两座窄长的陆桥，桥中间有连桥可以换道，两侧全是深水。为《堡垒模式》设计，也可当普通团队图。 / Two teams on opposite shores, joined by two long, narrow land bridges with a link between them halfway across. Made for Fortress Mode; works as any team game.",
-        "1 号位所在的队伍在左岸，其他队伍在右岸 / The first player's team takes the left shore, everyone else the right",
-        "真人放同一队并占 1 号位，AI 放另一队 / Put humans on one team, with you in slot 1, and AIs on the other",
-        "两边各守一岸，中间两座约 48 米宽的陆桥，桥中间有一段连桥可以换道。三座圣地：两座桥的中点和连桥交汇处。 / One shore each and two land bridges about 48 m wide between, linked halfway across. Three sacred sites: halfway along each bridge and where the link meets.",
+        "两岸隔着深水相望，两座长桥相连，桥中间还有一段连桥。 / Two shores face each other across deep water, joined by two long bridges with a link between them.",
+        "1 号位所在的队伍在左岸 / The team of the first player starts on the left shore",
+        "连桥可以让军队在两座桥之间调动 / The link lets armies move from one bridge to the other",
+        "两座长桥横跨深水，中间一段连桥把它们连在一起。三座圣地分别位于两座桥的中点和连桥上，谁控制了中路，谁就掌握了主动。 / Two long bridges cross the deep water, tied together by a link halfway across. Three sacred sites lie on the bridges and the link: whoever holds the middle holds the initiative.",
+    ),
+    "fortress_hill": (
+        "一座平缓的小山被护城河环绕，只有几座陆桥通往山顶。 / A gentle hill ringed by a moat, reached only by a few land bridges.",
+        "人数较少的队伍出生在山顶 / The smaller team starts on the hill",
+        "每段护城河上有两座相邻的陆桥 / Each side of the moat has a pair of close land bridges",
+        "护城河环绕着中央的小山，山顶资源充足，四角是开阔的平原。陆桥是上山的唯一道路，攻守都围绕它们展开。 / A moat surrounds the hill in the middle, rich in resources, with open plains in the corners. The land bridges are the only way up, and every fight turns on them.",
     ),
     "fortress_pass": (
-        "每人一座护城河围着的盆地和一座陆桥，盆地之间有小桥互通。为《堡垒模式》设计，也可当普通团队图。 / A moated basin and one land bridge for each defender, with small bridges between basins. Made for Fortress Mode; works as any team game.",
-        "人少的一队守北边的盆地，人多的一队从南边进攻 / The smaller team holds the basins in the north; the larger one attacks from the south",
-        "真人放同一队，AI 放另一队 / Put humans on one team and AIs on the other",
-        "守方每人一座被护城河围住的盆地，只有一座陆桥通向外面，盆地之间有小桥。攻方在南边的开阔地上。 / Each defender holds a basin ringed by a moat with a single land bridge out, and small bridges link the basins. The attackers start on the open plain to the south.",
+        "北方的盆地被护城河环绕，每座盆地只有一座陆桥通往南方平原。 / Moated basins in the north, each with a single land bridge to the plains in the south.",
+        "人数较少的队伍出生在北方盆地 / The smaller team starts in the northern basins",
+        "相邻盆地之间有小桥相通 / Small bridges link neighbouring basins",
+        "每座盆地被护城河包围，只有一座陆桥通向南方的开阔平原，盆地之间有小桥相连。 / Each basin is ringed by a moat with one land bridge to the open plains in the south, and small bridges link the basins.",
     ),
 }
 PROJECT_FILES = ["{m}.aoe4mod", "assets/mod.rdo", "assets/_default.burnproj", "assets/attrib/{m}.xml",

@@ -1,7 +1,7 @@
 ﻿ID,Pipeline,PipelineStage,Notes,TranslationNotes,Tags,Text
 1,,,Mod name.,,,长桥要塞 · Fortress Bridge
-2,,,Mod description.,,,"两队各守一岸，中间只有一座窄长的陆桥，两侧全是深水。为《堡垒模式》设计，也可当普通团队图。 / Two teams on opposite shores, joined only by one long, narrow land bridge with deep water on both sides. Made for Fortress Mode; works as any team game."
+2,,,Mod description.,,,"两岸隔着深水相望，唯一的通道是一座狭长的陆桥。 / Two shores face each other across deep water, joined only by one long, narrow land bridge."
 3,,,Map name.,,,长桥要塞 · Fortress Bridge
-4,,,Lobby note.,,,"1 号位所在的队伍在左岸，其他队伍在右岸 / The first player's team takes the left shore, everyone else the right"
-5,,,Lobby note.,,,"真人放同一队并占 1 号位，AI 放另一队 / Put humans on one team, with you in slot 1, and AIs on the other"
-6,,,Lobby description.,,,"两边各守一岸，中间只有一座约 48 米宽的陆桥，两侧是深水，停在一侧的战舰能打到大半座桥。两岸都有浅滩和鱼群。 / One shore each and a single land bridge about 48 m wide between, with deep water on both sides; a warship on one side covers most of it. Both shores have shallows and fish."
+4,,,Lobby note.,,,1 号位所在的队伍在左岸 / The team of the first player starts on the left shore
+5,,,Lobby note.,,,战舰停在桥侧，能覆盖大半座桥 / Warships beside the bridge can reach most of its length
+6,,,Lobby description.,,,"一座狭长的陆桥横跨深水，是两岸之间唯一的通路。桥两侧的水域与浅滩让海军同样举足轻重，桥中央的圣地更是必争之地。 / A long, narrow land bridge across deep water is the only way between the shores. The waters on either side make a navy just as decisive, and the sacred site at its middle is fiercely contested."

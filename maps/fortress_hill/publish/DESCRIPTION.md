@@ -18,12 +18,9 @@
 | 资源 | 标准开局资源，高地四角各多一座金矿或石矿 |
 | 圣地 | 3 座：小山正中间一座，护城河外左右各一座，要出门去抢 |
 
-### 怎么玩
+### 小贴士
 
-- 推荐配合游戏模式 **《堡垒模式》**：真人 + 若干 AI，AI 会一波波攻城。
-- 也可以当普通的团队对战图：人少的一方守，人多的一方攻。
 - 2 人守的话，陆桥在左右两侧，一人守一边、背靠背。
-- 所有真人放在同一队，AI 放在另一队。
 
 ---
 
@@ -43,9 +40,6 @@
 | Resources | The standard start, plus an extra gold or stone deposit in each corner of the plateau |
 | Sacred sites | Three: one in the middle of the hill and one outside the moat on each side, to be fought for |
 
-### How to play
+### Tips
 
-- Made for the **Fortress Mode** game mode: humans against AIs that send siege waves.
-- Also works as a plain team game: the smaller team defends, the larger one attacks.
 - With two defenders the bridges are on the left and right, so you hold one side each, back to back.
-- Put all humans on one team and all AIs on the other.

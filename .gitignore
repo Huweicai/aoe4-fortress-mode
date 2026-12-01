@@ -3,3 +3,4 @@ __pycache__/
 cache/
 archives/
 .aoe4/
+.playwright-mcp/

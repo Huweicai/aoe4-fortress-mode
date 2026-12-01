@@ -16,12 +16,9 @@
 | 资源 | 标准开局资源，两岸后方各多一座金矿和石矿 |
 | 圣地 | 3 座：两座桥的中点，加上连桥交汇处 |
 
-### 怎么玩
+### 小贴士
 
-- 推荐配合游戏模式 **《堡垒模式》**：真人一队、AI 一队，AI 会从两座桥上一起冲过来。
-- 也可以当普通的团队对战图，两边对称。
 - 两个人刚好一人守一座桥头；连桥那里是兵家必争之地。
-- 所有真人放在同一队，并且你占 1 号位。
 
 ---
 
@@ -39,9 +36,6 @@
 | Resources | The standard start, plus an extra gold and stone deposit at the back of each shore |
 | Sacred sites | Three: halfway along each bridge, and where the link meets |
 
-### How to play
+### Tips
 
-- Made for the **Fortress Mode** game mode: humans on one team, AIs on the other, coming over both bridges at once.
-- Also works as a plain, symmetric team game.
 - Two players can hold a bridgehead each; the link in the middle is the ground to fight over.
-- Put all humans on one team, with you in slot 1.
