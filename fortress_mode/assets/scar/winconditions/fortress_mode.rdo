@@ -704,6 +704,7 @@
 <DataValue Name="WinCondition::EnumerationOptionUIDescriptor">6006347954273076748</DataValue>
 <DataValue Name="WinCondition::EnumerationOptionUIDescriptor">15747750789143844829</DataValue>
 <DataValue Name="WinCondition::EnumerationOptionUIDescriptor">12693264000161518534</DataValue>
+<DataValue Name="WinCondition::EnumerationOptionUIDescriptor">6789295646230650590</DataValue>
 <DataObject Name="" Type="WinCondition::EnumerationOptionUIDescriptor" Id="15988454792378307663" OwnerId="12138662019676419135">
 <DataProperty Name="#BaseTypes" Type="String" Value="WinCondition::OptionUIDescriptor#0|"/>
 <DataProperty Name="m_key" Type="String" Value="option_unit_health"/>
@@ -3967,6 +3968,302 @@
 <DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
 <DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
 <DataProperty Name="m_locStringKey" Type="Int32" Value="137"/>
+</DataObject>
+</DataProperty>
+</DataObject>
+<DataObject Name="" Type="WinCondition::EnumerationOptionUIDescriptor" Id="6789295646230650590" OwnerId="12138662019676419135">
+<DataProperty Name="#BaseTypes" Type="String" Value="WinCondition::OptionUIDescriptor#0|"/>
+<DataProperty Name="m_key" Type="String" Value="option_wave_siege"/>
+<DataProperty Name="m_enumItems" Type="Object">
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">3285063725868833216</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">13227995259459270733</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">11403058286026375628</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">12159332464154348725</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">11359697789417183473</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">18344651424030923177</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">13588149275681001733</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">17713251144626080478</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">1728501673544400969</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">16230229135934179492</DataValue>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="3285063725868833216" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_off"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">10139263598816586390</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="10139263598816586390" OwnerId="3285063725868833216">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="139"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">12732984370007856966</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="12732984370007856966" OwnerId="3285063725868833216">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="139"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="13227995259459270733" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_2"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">5297439621803909409</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="5297439621803909409" OwnerId="13227995259459270733">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="140"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">8414458836633404134</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="8414458836633404134" OwnerId="13227995259459270733">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="140"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="11403058286026375628" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_4"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">15703647482303345244</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="15703647482303345244" OwnerId="11403058286026375628">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="141"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">17916648434070327078</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="17916648434070327078" OwnerId="11403058286026375628">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="141"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="12159332464154348725" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_6"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">17452372848277839189</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="17452372848277839189" OwnerId="12159332464154348725">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="142"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">11245385215413355512</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="11245385215413355512" OwnerId="12159332464154348725">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="142"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="11359697789417183473" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_8"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">5692952262896087004</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="5692952262896087004" OwnerId="11359697789417183473">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="143"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">9005572423766768016</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="9005572423766768016" OwnerId="11359697789417183473">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="143"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="18344651424030923177" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_10"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">13701334497904768639</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="13701334497904768639" OwnerId="18344651424030923177">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="144"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">10393408372447959241</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="10393408372447959241" OwnerId="18344651424030923177">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="144"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="13588149275681001733" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_12"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">18119552823056327720</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="18119552823056327720" OwnerId="13588149275681001733">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="145"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">15464834307896800166</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="15464834307896800166" OwnerId="13588149275681001733">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="145"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="17713251144626080478" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_15"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">1070959283314488432</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="1070959283314488432" OwnerId="17713251144626080478">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="146"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">17596899473538632460</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="17596899473538632460" OwnerId="17713251144626080478">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="146"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="1728501673544400969" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_20"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">955902995511453910</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="955902995511453910" OwnerId="1728501673544400969">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="147"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">11469212939611267711</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="11469212939611267711" OwnerId="1728501673544400969">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="147"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="16230229135934179492" OwnerId="6789295646230650590">
+<DataProperty Name="m_key" Type="String" Value="wave_siege_28"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">16743180861064829329</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="16743180861064829329" OwnerId="16230229135934179492">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="148"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">4881735157130615613</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="4881735157130615613" OwnerId="16230229135934179492">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="148"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="true"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">8509090097642182686</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="8509090097642182686" OwnerId="6789295646230650590">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="149"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feDescriptionTooltip" Type="Object">
+<DataValue Name="util::ReflectLocString">8029858569775170744</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="8029858569775170744" OwnerId="6789295646230650590">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="150"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">13665189910083763930</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="13665189910083763930" OwnerId="6789295646230650590">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="149"/>
 </DataObject>
 </DataProperty>
 </DataObject>

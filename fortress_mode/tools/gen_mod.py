@@ -123,6 +123,12 @@ OPTIONS = [
     ("option_wave_interval", "Wave Interval", "波次间隔",
      "Time between attack waves.", "两波攻城之间的间隔。",
      "wave_every_60", durations("wave_every", [30, 40, 50, 60, 70, 80, 90, 120, 150, 180, 240, 300, 480, 600, 900])),
+    ("option_wave_siege", "Siege per Wave", "每波攻城器械上限",
+     "Most rams and bombards in one wave. Each wave brings a few more, up to 28.",
+     "每波最多带多少冲车和手推炮。每波会比上一波多几辆，最多 28 辆。",
+     "wave_siege_28", [("wave_siege_off", ("None", "不带"))]
+     + [(key, label) if key != "wave_siege_28" else (key, ("28 (no cap)", "28（不限）"))
+        for key, label in counts("wave_siege", [2, 4, 6, 8, 10, 12, 15, 20, 28])]),
 ]
 
 

@@ -95,9 +95,9 @@ local HUMAN_TREBUCHET_WEAPONS = {
 	"weapon_trebuchet_naptha_shot_mon_ha_gol",
 }
 -- Hidden: human monks heal fifteen times as fast. The rate is a player property, 7 health a second by default.
--- Hidden: human monks have this much health, whatever their civ. They are left out of the unit health multiplier,
--- since which of the two the engine applies first is not known.
-local HUMAN_MONK_HEALTH = 1000
+-- Hidden: human monks have this many times their own health, instead of the unit health multiplier. Setting a fixed
+-- health with MUT_Set left them at their base health in game.
+local HUMAN_MONK_HEALTH = 20
 local MONK_HEAL_PROPERTY = "monk_heal_rate"
 local MONK_HEAL_FACTOR = 15
 -- Some techs may set the property again; a lower value than the one given is boosted once more.
@@ -146,6 +146,8 @@ local _settings = {
 	wave_size = 100,
 	wave_first = 600,
 	wave_interval = 60,
+	-- Most siege in one wave; the growth below reaches 28 at most.
+	wave_siege = 28,
 }
 
 -- Numeric option keys carry their value: "wave_every_70" is 70 seconds, "unit_hp_175" with a scale of 100 is x1.75,
@@ -200,6 +202,7 @@ local function ReadOptions()
 	_settings.wave_size = ReadNumber(section, "option_wave_size", "wave_size", 1, _settings.wave_size)
 	_settings.wave_first = ReadNumber(section, "option_wave_first", "first_wave", 1, _settings.wave_first)
 	_settings.wave_interval = ReadNumber(section, "option_wave_interval", "wave_every", 1, _settings.wave_interval)
+	_settings.wave_siege = ReadNumber(section, "option_wave_siege", "wave_siege", 1, _settings.wave_siege)
 end
 
 -- Collects blueprints of the given types, without duplicates.
@@ -266,13 +269,6 @@ local function BuffWeapons(player_id, weapon_names, modifiers)
 		end
 	end
 	print(string.format("[FORT] player %s: %d trebuchet weapon modifiers", tostring(player_id), applied))
-end
-
-local function SetMaximumHealth(blueprints, player_id, health)
-	for _, ebp in ipairs(blueprints) do
-		local modifier = Modifier_Create(MAT_EntityType, "health_maximum_modifier", MUT_Set, false, health, ebp)
-		Modifier_ApplyToPlayer(modifier, player_id, 0)
-	end
 end
 
 local function ApplyMultiplier(blueprints, player_id, modifier_type, factor)
@@ -495,6 +491,16 @@ local function BuildSiegeUnits(player_id)
 	if bombard ~= nil then
 		local swapped = math.floor(rams * WAVE_RAMS_AS_BOMBARDS)
 		rams, bombards = rams - swapped, bombards + swapped
+	else
+		bombards = 0
+	end
+	-- The lobby cap trims both kinds in proportion.
+	local total = rams + bombards
+	if total > _settings.wave_siege then
+		bombards = math.floor(_settings.wave_siege * bombards / total + 0.5)
+		rams = _settings.wave_siege - bombards
+	end
+	if bombard ~= nil then
 		AddSquads(units, bombard, bombards)
 	end
 	if ram ~= nil then
@@ -1186,7 +1192,7 @@ local function SetupPlayer(player)
 		if _settings.unit_health ~= 1 then
 			Guard("unit health", ApplyMultiplier, _unit_blueprints, player.id, "health_maximum_modifier", _settings.unit_health)
 		end
-		Guard("monk health", SetMaximumHealth, _monk_blueprints, player.id, HUMAN_MONK_HEALTH)
+		Guard("monk health", ApplyMultiplier, _monk_blueprints, player.id, "health_maximum_modifier", HUMAN_MONK_HEALTH)
 		if _settings.defense_health ~= 1 then
 			Guard("defense health", ApplyMultiplier, _defense_blueprints, player.id, "health_maximum_modifier", _settings.defense_health)
 		end

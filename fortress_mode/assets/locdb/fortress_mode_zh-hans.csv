@@ -137,3 +137,15 @@
 136,15 min,15 分钟
 137,Wave Interval,波次间隔
 138,Time between attack waves.,两波攻城之间的间隔。
+139,None,不带
+140,2,2
+141,4,4
+142,6,6
+143,8,8
+144,10,10
+145,12,12
+146,15,15
+147,20,20
+148,28 (no cap),28（不限）
+149,Siege per Wave,每波攻城器械上限
+150,"Most rams and bombards in one wave. Each wave brings a few more, up to 28.",每波最多带多少冲车和手推炮。每波会比上一波多几辆，最多 28 辆。

@@ -16,7 +16,7 @@ function Modifier_Create(target, kind, mut, exclusive, factor, bp)
 	return m
 end
 function Modifier_ApplyToPlayer(m, p) table.insert(log.applied, { m = m, p = p }) end
-assert(load(io.open(path):read("a") .. "\n_T = { SetMaximumHealth = SetMaximumHealth, BuildSiegeUnits = BuildSiegeUnits, AnnounceWave = AnnounceWave, ReadNumber = ReadNumber, BoostMonkHealing = BoostMonkHealing, GrantUpgrades = GrantUpgrades, BuffWeapons = BuffWeapons, HUMAN_FREE_UPGRADES = HUMAN_FREE_UPGRADES, HUMAN_TREBUCHET_WEAPONS = HUMAN_TREBUCHET_WEAPONS, HUMAN_TREBUCHET_MODIFIERS = HUMAN_TREBUCHET_MODIFIERS }", "@" .. path))()
+assert(load(io.open(path):read("a") .. "\n_T = { HUMAN_MONK_HEALTH = HUMAN_MONK_HEALTH, _settings = _settings, BuildSiegeUnits = BuildSiegeUnits, AnnounceWave = AnnounceWave, ReadNumber = ReadNumber, BoostMonkHealing = BoostMonkHealing, GrantUpgrades = GrantUpgrades, BuffWeapons = BuffWeapons, HUMAN_FREE_UPGRADES = HUMAN_FREE_UPGRADES, HUMAN_TREBUCHET_WEAPONS = HUMAN_TREBUCHET_WEAPONS, HUMAN_TREBUCHET_MODIFIERS = HUMAN_TREBUCHET_MODIFIERS }", "@" .. path))()
 
 local failed = 0
 local function check(name, ok) io.write((ok and "PASS " or "FAIL ") .. name .. "\n"); if not ok then failed = failed + 1 end end
@@ -83,16 +83,23 @@ do
 	check("a civ without bombards keeps all its rams", c.scar_ram == 2 and c.scar_bombard == nil)
 end
 
--- human monks
+-- siege cap from the lobby
 do
-	MUT_Set = "MUT_Set"
-	local made = { }
-	function Modifier_Create(target, kind, mut, exclusive, value, bp) local m = { kind = kind, mut = mut, value = value, bp = bp }; table.insert(made, m); return m end
-	local applied = { }
-	function Modifier_ApplyToPlayer(m, p) table.insert(applied, { m = m, p = p }) end
-	_T.SetMaximumHealth({ "monk_eng", "monk_chi" }, "P1", 1000)
-	check("monks: health set to 1000, not multiplied", #applied == 2 and made[1].kind == "health_maximum_modifier" and made[1].mut == "MUT_Set" and made[1].value == 1000 and applied[1].p == "P1")
+	function Cardinal_ConvertTypeToSquadBlueprint(types) return types[1] end
+	local function count(units) local c = { scar_ram = 0, scar_bombard = 0 } for _, u in ipairs(units) do c[u.sbp] = c[u.sbp] + u.numSquads end return c end
+	local c = count(_T.BuildSiegeUnits(1))
+	check("no cap: the first wave keeps all three siege", c.scar_ram + c.scar_bombard == 3)
+	_T._settings.wave_siege = 2
+	c = count(_T.BuildSiegeUnits(1))
+	check("cap of 2: three siege trimmed to two, bombards kept in proportion", c.scar_ram + c.scar_bombard == 2 and c.scar_bombard == 1)
+	_T._settings.wave_siege = 0
+	c = count(_T.BuildSiegeUnits(1))
+	check("cap off: no siege at all", c.scar_ram + c.scar_bombard == 0)
+	_T._settings.wave_siege = 28
 end
+
+-- human monks: a multiplier, since a fixed health did not take in game
+check("monks: twenty times their health", _T.HUMAN_MONK_HEALTH == 20)
 
 io.write(failed == 0 and "ALL OK\n" or ("FAILED " .. failed .. "\n"))
 os.exit(failed == 0 and 0 or 1)
