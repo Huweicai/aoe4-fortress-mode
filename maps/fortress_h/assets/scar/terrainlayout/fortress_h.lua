@@ -19,7 +19,8 @@ local CROSSBAR_SHARE = 0.42
 -- Each neck is a land bridge across deep water. Water leaves no strip to sneak along, as forest and cliffs do at
 -- the shore, cannot be chopped open and keeps the ground flat for the camera.
 local NECK_LENGTH = 3
-local NECK_WIDTH = 3
+-- Three squares came out flooded: the shores eat into a bridge this short. Four was walkable.
+local NECK_WIDTH = 4
 -- Small hills of mountain flank each end of a bridge, overlapping its mouth by this many squares a side.
 -- They keep WATER_CLEARANCE squares of flat ground from any water: a ridge that ran into the lakes raised the
 -- water and flooded the crossbar.
@@ -27,9 +28,6 @@ local PINCH_OVERLAP = 0
 local PINCH_DEPTH = 2
 local PINCH_LENGTH = 3
 local WATER_CLEARANCE = 2
--- The bridges and this many squares round each end are cleared of the trees and deposits the game scatters, so
--- walls can close them. Falls back to plains if the game lacks the clearing terrain.
-local CLEARING_RADIUS = 4
 -- One fishing spot every this many squares along each shore of the crossbar.
 local FISH_SPACING = 3
 local FOREST_CHANCE = 0.03
@@ -43,7 +41,6 @@ local plains = tt_plains
 -- Deep water and its shore as the official lake maps lay them out; fish sit a little way off the shore.
 local water = tt_ocean
 local ridge = tt_mountains_small
-local clearing = tt_clearing_neutral or tt_plains
 local shore = tt_ocean_shore
 local fish = tt_lake_medium_fish_single_precise
 local start = tt_player_start_classic_plains
@@ -140,17 +137,6 @@ for _, first_col in ipairs(pinch_cols) do
 			local in_mouth = row >= gap_first + PINCH_OVERLAP and row <= gap_last - PINCH_OVERLAP
 			if not in_mouth and row >= 1 and row <= gridSize and col >= 1 and col <= gridSize and ClearOfWater(row, col) then
 				Set(row, col, ridge)
-			end
-		end
-	end
-end
-
--- Clear ground on each bridge and round both of its ends.
-for _, neck in ipairs({ { left_neck_first, left_neck_last }, { right_neck_first, right_neck_last } }) do
-	for row = gap_first - CLEARING_RADIUS, gap_last + CLEARING_RADIUS do
-		for col = neck[1] - CLEARING_RADIUS, neck[2] + CLEARING_RADIUS do
-			if row >= 1 and row <= gridSize and col >= 1 and col <= gridSize and terrainLayoutResult[row][col].terrainType == plains then
-				Set(row, col, clearing)
 			end
 		end
 	end
