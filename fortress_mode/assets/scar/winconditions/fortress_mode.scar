@@ -570,22 +570,30 @@ end
 
 -- An AI's waves end for good with its main town center, even if it still holds another one elsewhere.
 -- Nomad starts have no town center at first, so the first one that appears becomes the main one.
-local _capital_ids = { }
+-- The game hands a destroyed entity's ID to new ones, so the ID alone once kept waves coming from whatever got it,
+-- deep behind the humans' lines. The capital must still be a town center where it stood, or it is gone for good.
+local CAPITAL_MOVED = 1
+local _capitals = { }
 
 local function CapitalTownCenter(player)
-	local capital_id = _capital_ids[player.index]
-	if capital_id == nil then
+	local capital = _capitals[player.index]
+	if capital == nil then
 		local town_center = FirstTownCenter(player.id)
 		if town_center ~= nil then
-			_capital_ids[player.index] = Entity_GetID(town_center)
+			_capitals[player.index] = { id = Entity_GetID(town_center), position = Entity_GetPosition(town_center) }
 		end
 		return town_center
 	end
-	if Entity_IsValid(capital_id) then
-		local town_center = Entity_FromID(capital_id)
-		if Entity_IsAlive(town_center) then
+	if not capital.destroyed and Entity_IsValid(capital.id) then
+		local town_center = Entity_FromID(capital.id)
+		if Entity_IsAlive(town_center) and Entity_IsOfType(town_center, "town_center")
+			and World_DistancePointToPoint(Entity_GetPosition(town_center), capital.position) < CAPITAL_MOVED then
 			return town_center
 		end
+	end
+	if not capital.destroyed then
+		capital.destroyed = true
+		DebugLog(string.format("player %d: main town center destroyed, no more waves", player.index))
 	end
 	return nil
 end
@@ -725,8 +733,13 @@ local WAVE_BLIP_LIFETIME = 20
 local WAVE_CUE_LIFETIME = 8
 local WAVE_CUE_SOUND = "sfx_ui_event_queue_med_priority_play"
 
-local function AnnounceWave(attacker, position, title)
+-- The building the wave heads for gets the official threat blip, so defenders see where it will land.
+local function AnnounceWave(attacker, position, title, force)
 	UI_CreateMinimapBlipOnPosFrom(attacker.id, position, WAVE_BLIP_LIFETIME, "objective_battle")
+	local target = force ~= nil and ForceTargetBuilding(force, position) or nil
+	if target ~= nil then
+		UI_CreateMinimapBlip(Entity_GetPosition(target), WAVE_BLIP_LIFETIME, "threat_group")
+	end
 	UI_CreateEventCue(title, Loc_Empty(), "high_priority", "", WAVE_CUE_SOUND, ECV_Queue, WAVE_CUE_LIFETIME)
 end
 
@@ -762,7 +775,7 @@ local function SpawnWave()
 	end
 	QueueSpawnBatches(force, force.siege, siege_units, positions, OrderSiege)
 	QueueSpawnBatches(force, force.army, army_units, positions, OrderArmy)
-	Guard("wave announce", AnnounceWave, player, Entity_GetPosition(town_center), elite and "精英部队来袭 · Elite wave incoming" or "敌军来袭 · Enemy wave incoming")
+	Guard("wave announce", AnnounceWave, player, Entity_GetPosition(town_center), elite and "精英部队来袭 · Elite wave incoming" or "敌军来袭 · Enemy wave incoming", force)
 	DebugLog(string.format("wave: player %d -> human %d at %s, siege=%d army=%d elite=%s, alive before=%d", player.index, force.target.index, FormatPos(positions[1]), #siege_units, #army_units, tostring(elite), alive))
 end
 
@@ -776,7 +789,7 @@ local function SpawnBonusWave(player, town_center, size)
 	local positions = SpawnPositionsAround(Entity_GetPosition(town_center))
 	local army_units = BuildArmyUnits(player.id, size, WAVE_INFANTRY, math.max(1, math.floor(Player_GetCurrentAge(player.id))))
 	QueueSpawnBatches(force, force.army, army_units, positions, OrderArmy)
-	Guard("wave announce", AnnounceWave, player, Entity_GetPosition(town_center), "敌军援兵来袭 · Enemy reinforcements incoming")
+	Guard("wave announce", AnnounceWave, player, Entity_GetPosition(town_center), "敌军援兵来袭 · Enemy reinforcements incoming", force)
 	DebugLog(string.format("bonus wave: player %d -> human %d, army=%d", player.index, force.target.index, #army_units))
 end
 
@@ -806,7 +819,8 @@ end
 
 local function SpawnNextBatch()
 	local batch = table.remove(_spawn_queue, 1)
-	if batch ~= nil then
+	-- Batches still queued when the main town center falls are dropped.
+	if batch ~= nil and CapitalTownCenter(batch.force.attacker) ~= nil then
 		-- Only the new squads are ordered, at once, before the AI can pick them up.
 		local new_squads = SGroup_CreateIfNotFound("fort_wave_new")
 		SGroup_Clear(new_squads)

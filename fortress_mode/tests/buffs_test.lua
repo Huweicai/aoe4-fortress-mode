@@ -16,7 +16,7 @@ function Modifier_Create(target, kind, mut, exclusive, factor, bp)
 	return m
 end
 function Modifier_ApplyToPlayer(m, p) table.insert(log.applied, { m = m, p = p }) end
-assert(load(io.open(path):read("a") .. "\n_T = { HUMAN_MONK_HEALTH = HUMAN_MONK_HEALTH, _settings = _settings, BuildSiegeUnits = BuildSiegeUnits, AnnounceWave = AnnounceWave, ReadNumber = ReadNumber, BoostMonkHealing = BoostMonkHealing, GrantUpgrades = GrantUpgrades, BuffWeapons = BuffWeapons, HUMAN_FREE_UPGRADES = HUMAN_FREE_UPGRADES, HUMAN_TREBUCHET_WEAPONS = HUMAN_TREBUCHET_WEAPONS, HUMAN_TREBUCHET_MODIFIERS = HUMAN_TREBUCHET_MODIFIERS }", "@" .. path))()
+assert(load(io.open(path):read("a") .. "\n_T = { CapitalTownCenter = CapitalTownCenter, HUMAN_MONK_HEALTH = HUMAN_MONK_HEALTH, _settings = _settings, BuildSiegeUnits = BuildSiegeUnits, AnnounceWave = AnnounceWave, ReadNumber = ReadNumber, BoostMonkHealing = BoostMonkHealing, GrantUpgrades = GrantUpgrades, BuffWeapons = BuffWeapons, HUMAN_FREE_UPGRADES = HUMAN_FREE_UPGRADES, HUMAN_TREBUCHET_WEAPONS = HUMAN_TREBUCHET_WEAPONS, HUMAN_TREBUCHET_MODIFIERS = HUMAN_TREBUCHET_MODIFIERS }", "@" .. path))()
 
 local failed = 0
 local function check(name, ok) io.write((ok and "PASS " or "FAIL ") .. name .. "\n"); if not ok then failed = failed + 1 end end
@@ -69,6 +69,53 @@ do
 	_T.AnnounceWave(ai, { x = 5 }, "敌军来袭 · Enemy wave incoming")
 	check("wave: blip in the attacker's colour where it spawns", #blips == 1 and blips[1].sender == "AI3" and blips[1].pos.x == 5 and blips[1].life > 0)
 	check("wave: cue in the side queue with a sound, not mid-screen", #cues == 1 and cues[1].visibility == "queue" and cues[1].sound ~= "" and cues[1].title:find("Enemy wave", 1, true))
+end
+
+-- the target of a wave gets its own blip
+do
+	local blips, plain = { }, { }
+	function UI_CreateMinimapBlipOnPosFrom(sender, pos, life, template) table.insert(blips, template) end
+	function UI_CreateMinimapBlip(pos, life, template) table.insert(plain, { pos = pos, template = template }) end
+	function UI_CreateEventCue() end
+	function Entity_IsValid() return true end
+	function Entity_FromID(id) return { id = id, pos = { x = 9 } } end
+	function Entity_GetPosition(e) return e.pos end
+	local force = { attacker = { id = "AI3" }, target = { id = "H1" }, building_id = 77, building_owner = { isEliminated = false } }
+	_T.AnnounceWave({ id = "AI3" }, { x = 5 }, "t", force)
+	check("wave: the target building is marked too", #plain == 1 and plain[1].pos.x == 9 and plain[1].template == "threat_group")
+	plain = { }
+	_T.AnnounceWave({ id = "AI3" }, { x = 5 }, "t")
+	check("wave: no force, no target blip", #plain == 0 and #blips == 2)
+end
+
+-- the main town center
+do
+	local entities = { }
+	function Player_GetEntitiesFromType() return { 1 } end
+	function EGroup_CountSpawned() return 1 end
+	function EGroup_GetSpawnedEntityAt() return entities[10] end
+	function EGroup_Destroy() end
+	function Entity_GetID(e) return e.id end
+	function Entity_IsValid(id) return entities[id] ~= nil end
+	function Entity_FromID(id) return entities[id] end
+	function Entity_IsAlive(e) return e.alive end
+	function Entity_IsOfType(e, kind) return e.kind == kind end
+	function Entity_GetPosition(e) return e.pos end
+	function World_DistancePointToPoint(a, b) return math.abs(a.x - b.x) end
+	function DebugLog() end
+	entities[10] = { id = 10, alive = true, kind = "town_center", pos = { x = 100 } }
+	local ai = { index = 7, id = "AI7" }
+	check("capital found at the start", _T.CapitalTownCenter(ai) == entities[10])
+	check("capital still standing", _T.CapitalTownCenter(ai) == entities[10])
+	entities[10] = { id = 10, alive = true, kind = "house", pos = { x = 400 } }
+	check("its id now on another building: capital gone", _T.CapitalTownCenter(ai) == nil)
+	entities[10] = { id = 10, alive = true, kind = "town_center", pos = { x = 100 } }
+	check("gone for good, even if the id turns up again", _T.CapitalTownCenter(ai) == nil)
+	local other = { index = 8, id = "AI8" }
+	entities[10] = { id = 10, alive = true, kind = "town_center", pos = { x = 100 } }
+	_T.CapitalTownCenter(other)
+	entities[10] = { id = 10, alive = true, kind = "town_center", pos = { x = 300 } }
+	check("a town center elsewhere under the old id does not count", _T.CapitalTownCenter(other) == nil)
 end
 
 -- siege of the first wave: half the rams come as bombards
