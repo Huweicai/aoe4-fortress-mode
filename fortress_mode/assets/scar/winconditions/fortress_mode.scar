@@ -375,6 +375,47 @@ function FORT_CheckMonkHealing()
 	end
 end
 
+-- A player with no buildings left is defeated, whatever units remain: the official rule waits for the last unit.
+-- Walls and fields do not count. Nomad starts have no buildings at first, so only a player who has had one can lose
+-- this way. The check stops at the first building that counts, so it is cheap.
+local BUILDINGS_CHECK_INTERVAL = 5
+local _had_buildings = { }
+
+local function HasStandingBuilding(player_id)
+	local buildings = Player_GetEntitiesFromType(player_id, "building")
+	local found = false
+	for index = 1, EGroup_CountSpawned(buildings) do
+		local entity = EGroup_GetSpawnedEntityAt(buildings, index)
+		if not Entity_IsOfType(entity, "wall") and not Entity_IsOfType(entity, "farm") then
+			found = true
+			break
+		end
+	end
+	EGroup_Destroy(buildings)
+	return found or Player_GetEntityCountByUnitType(player_id, "mobile_building") > 0
+end
+
+local function CheckBuildingsLeft(player)
+	if HasStandingBuilding(player.id) then
+		_had_buildings[player.index] = true
+	elseif _had_buildings[player.index] then
+		DebugLog(string.format("player %d: no buildings left, defeated", player.index))
+		-- The cue the official rule shows before it defeats a player: "%1PLAYER_NAME% eliminated".
+		local cue = _annihilation.cue
+		UI_CreateEventCue(Loc_FormatText(11159062, player.playerName), Loc_Empty(), cue.template, cue.icon, "", cue.style)
+		-- Then the official defeat: World_KillPlayer, the loser's screen and the victory check.
+		Core_SetPlayerDefeated(player.id, Annihilation_LoserPresentation, WR_ANNIHILATION)
+	end
+end
+
+function FORT_CheckBuildingsLeft()
+	for _, player in ipairs(PLAYERS) do
+		if not player.isEliminated then
+			Guard("buildings left", CheckBuildingsLeft, player)
+		end
+	end
+end
+
 -- A rule that keeps failing is removed, so it cannot retry half-finished work forever.
 local _rule_failures = { }
 
@@ -1483,6 +1524,7 @@ function FORT_Start()
 	end
 	FORT_CheckMonkHealing()
 	Guard("monk healing", Rule_AddInterval, FORT_CheckMonkHealing, MONK_HEAL_CHECK_INTERVAL)
+	Guard("buildings left", Rule_AddInterval, FORT_CheckBuildingsLeft, BUILDINGS_CHECK_INTERVAL)
 	Guard("wave debug", DebugLog, string.format("start: ai=%d wave_size=%d first=%d interval=%d", #_ai_players, _settings.wave_size, _settings.wave_first, _settings.wave_interval))
 	Guard("villager cap", Rule_AddInterval, FORT_UpdateVillagerCaps, AI_VILLAGER_CHECK_INTERVAL)
 	if _settings.minerals ~= 1 then

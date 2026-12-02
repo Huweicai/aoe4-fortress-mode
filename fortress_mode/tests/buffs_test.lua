@@ -16,7 +16,7 @@ function Modifier_Create(target, kind, mut, exclusive, factor, bp)
 	return m
 end
 function Modifier_ApplyToPlayer(m, p) table.insert(log.applied, { m = m, p = p }) end
-assert(load(io.open(path):read("a") .. "\n_T = { CapitalTownCenter = CapitalTownCenter, HUMAN_MONK_HEALTH = HUMAN_MONK_HEALTH, _settings = _settings, BuildSiegeUnits = BuildSiegeUnits, AnnounceWave = AnnounceWave, ReadNumber = ReadNumber, BoostMonkHealing = BoostMonkHealing, GrantUpgrades = GrantUpgrades, BuffWeapons = BuffWeapons, HUMAN_FREE_UPGRADES = HUMAN_FREE_UPGRADES, HUMAN_TREBUCHET_WEAPONS = HUMAN_TREBUCHET_WEAPONS, HUMAN_TREBUCHET_MODIFIERS = HUMAN_TREBUCHET_MODIFIERS }", "@" .. path))()
+assert(load(io.open(path):read("a") .. "\n_T = { CheckBuildingsLeft = CheckBuildingsLeft, CapitalTownCenter = CapitalTownCenter, HUMAN_MONK_HEALTH = HUMAN_MONK_HEALTH, _settings = _settings, BuildSiegeUnits = BuildSiegeUnits, AnnounceWave = AnnounceWave, ReadNumber = ReadNumber, BoostMonkHealing = BoostMonkHealing, GrantUpgrades = GrantUpgrades, BuffWeapons = BuffWeapons, HUMAN_FREE_UPGRADES = HUMAN_FREE_UPGRADES, HUMAN_TREBUCHET_WEAPONS = HUMAN_TREBUCHET_WEAPONS, HUMAN_TREBUCHET_MODIFIERS = HUMAN_TREBUCHET_MODIFIERS }", "@" .. path))()
 
 local failed = 0
 local function check(name, ok) io.write((ok and "PASS " or "FAIL ") .. name .. "\n"); if not ok then failed = failed + 1 end end
@@ -116,6 +116,31 @@ do
 	_T.CapitalTownCenter(other)
 	entities[10] = { id = 10, alive = true, kind = "town_center", pos = { x = 300 } }
 	check("a town center elsewhere under the old id does not count", _T.CapitalTownCenter(other) == nil)
+end
+
+-- defeat when no buildings are left
+do
+	local owned, defeated, cues = { }, { }, 0
+	_annihilation = { cue = { } }
+	WR_ANNIHILATION = "annihilation"
+	function Player_GetEntitiesFromType(id) return owned[id] or { } end
+	function EGroup_CountSpawned(g) return #g end
+	function EGroup_GetSpawnedEntityAt(g, i) return g[i] end
+	function EGroup_Destroy() end
+	function Entity_IsOfType(e, kind) return e == kind end
+	function Player_GetEntityCountByUnitType() return 0 end
+	function Loc_FormatText() return "" end
+	function UI_CreateEventCue() cues = cues + 1 end
+	function Core_SetPlayerDefeated(id, presentation, reason) table.insert(defeated, { id = id, reason = reason }) end
+	local p = { index = 3, id = "P3" }
+	_T.CheckBuildingsLeft(p)
+	check("no buildings yet, as on a nomad start: not defeated", #defeated == 0)
+	owned.P3 = { "house" }
+	_T.CheckBuildingsLeft(p)
+	check("a house stands: not defeated", #defeated == 0)
+	owned.P3 = { "wall", "farm" }
+	_T.CheckBuildingsLeft(p)
+	check("only walls and fields left: defeated the official way", #defeated == 1 and defeated[1].id == "P3" and defeated[1].reason == "annihilation" and cues == 1)
 end
 
 -- siege of the first wave: half the rams come as bombards
