@@ -1,0 +1,7 @@
+﻿ID,Pipeline,PipelineStage,Notes,TranslationNotes,Tags,Text
+1,,,Mod name.,,,地形试验场 · Terrain Lab
+2,,,Mod description.,,,"测试用地图：一格一种地形，用来测量悬崖、坡道、水和山在游戏里的真实样子。 / A test map: one kind of terrain per slot, to measure what cliffs, ramps, water and mountains really look like in the game."
+3,,,Map name.,,,地形试验场 · Terrain Lab
+4,,,Lobby note.,,,配合堡垒模式的地形采集选项使用 / Use with Fortress Mode's Terrain Survey option
+5,,,Lobby note.,,,玩家出生在地图底部一排 / Players start in a row along the bottom
+6,,,Lobby description.,,,"测试用地图，不适合正常对局。 / A map for testing, not for playing."
