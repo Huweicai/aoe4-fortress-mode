@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>悬崖长谷 · 方案</title>
+<title>盘山环道</title>
 <style>
   :root { --bg:#14171c; --card:#1d2128; --ink:#e8e4d8; --dim:#9aa0a8; --gold:#d9b25f; }
   body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system, "PingFang SC", sans-serif; }
@@ -12,7 +12,7 @@
   header p { margin:6px 0 0; color:var(--dim); }
   .legend { display:flex; flex-wrap:wrap; gap:14px; padding:8px 24px 0; color:var(--dim); font-size:13px; }
   .legend i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; padding:18px 24px 32px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; padding:18px 24px 32px; max-width:640px; }
   .card { background:var(--card); border-radius:10px; padding:16px; }
   .card h2 { margin:0 0 2px; font-size:17px; }
   .card .tag { color:var(--gold); font-weight:600; margin-right:6px; }
@@ -24,29 +24,32 @@
   ul { margin:10px 0 0; padding-left:18px; font-size:13px; }
   li.pro::marker { content:"＋ "; color:#7fc48a; }
   li.con::marker { content:"－ "; color:#e07a6a; }
-  .note { margin:0 24px 32px; padding:12px 16px; background:#262a1e; border-left:3px solid var(--gold); border-radius:6px; font-size:13px; color:#d8d2bd; }
+  .note { margin:0 24px 32px; max-width:600px; padding:12px 16px; background:#262a1e; border-left:3px solid var(--gold); border-radius:6px; font-size:13px; color:#d8d2bd; }
 </style>
 </head>
 <body>
 <header>
-  <h1>悬崖窄谷 · 三个方案（第二版）</h1>
-  <p>我家在高地上，四周是悬崖。崖下是一条 3 格宽的窄谷，没有水。AI 的地和窄谷之间隔着山脊，只能从谷口进来，再贴着悬崖走到坡道。红线是按地形算出来的 AI 最短路线。</p>
+  <h1>盘山环道（第三版）</h1>
+  <p>没有山也没有水，三层台地全靠悬崖分隔，像盘山公路。红线是按地形算出来的 AI 最短路线。</p>
 </header>
 <div class="legend">
-  <span><i style="background:#5f8a4a"></i>高地（我家）</span>
+  <span><i style="background:#5f8a4a"></i>第三层：我家</span>
+  <span><i style="background:#b89a6a"></i>第二层：环道（4 格宽）</span>
+  <span><i style="background:#6f7d5c"></i>第一层：AI 的地</span>
   <span><i style="background:#5b3a22"></i>悬崖</span>
-  <span><i style="background:#f0d36a"></i>坡道（口子）</span>
-  <span><i style="background:#b89a6a"></i>窄谷（3 格宽）</span>
+  <span><i style="background:#f0d36a"></i>坡道</span>
   <span><i style="background:rgba(255,60,40,.6)"></i>崖上射程覆盖</span>
-  <span><i style="background:#4a4a52"></i>山脊（走不过去）</span>
-  <span><i style="background:#7d8c6a"></i>AI 的地</span>
   <span><i style="background:#3d8bff;border-radius:50%"></i>我方</span>
   <span><i style="background:#e5483a;border-radius:50%"></i>AI</span>
 </div>
 <div class="grid" id="cards"></div>
 <div class="note">
-  窄谷 3 格 ≈ 48 米，整条谷都在崖上箭塔射程内。山脊准备用低矮的山（不用高山，避免镜头跳）；悬崖要高到 AI 爬不上来，选定后先做一版进游戏实测。<br>
-  一格 = 16 米，地图按 48×48 格（768 米，4 人图大小）画。
+  侧面看（从左往右切一刀）：<pre style="margin:6px 0;font-size:12px;line-height:1.35">
+                         ┌────────── 第三层：我家 ──────────┐
+            ╱坡道 ┌──────┘                                  └──────┐
+ ───────────┘    第二层环道  ← AI 在这儿挨打 →          第二层环道  └───────────
+ 第一层：AI                                                          第一层：AI</pre>
+  一格 = 16 米，地图按 48×48 格（768 米，4 人图大小）画。悬崖高度要进游戏实测。
 </div>
 <script>
 const N = 48, PX = 10, SQUARE_M = 16, FIRE_REACH = 5;
@@ -58,61 +61,31 @@ function box(g, r0, r1, c0, c1, t) { for (let r = r0; r <= r1; r++) for (let c =
 
 const PLANS = [
   {
-    tag: "A", name: "单口长谷", sub: "谷口在最上头，坡道在最下头，每边 1 个，全图 2 个口子。AI 要沿悬崖走完整条谷。",
+    tag: "C", name: "盘山环道", sub: "三层台地，全靠悬崖分隔。AI 在第一层，从对角的坡道爬上第二层环道，绕半圈，再从第二个坡道爬上第三层我家。",
     build() {
-      const g = grid("E");
-      box(g, 0, N - 1, 10, 11, "M");            // ridge between enemy land and the valley
-      box(g, 0, 3, 10, 11, "E");                // the valley's only way in
-      box(g, 0, N - 1, 12, 14, ".");            // valley, 3 squares wide
-      box(g, 0, N - 1, 15, 23, "^");            // our plateau
-      box(g, 41, 44, 15, 16, "R");
-      mirror(g);
-      return { g, ai: [[12, 4], [34, 4], [12, 43], [34, 43]], me: [[24, 19], [24, 28]] };
-    },
-    pros: ["最好守：一边只盯一个坡道", "整条谷都在崖上射程内，走 45 格挨 45 格的打"],
-    cons: ["只有一个口子，AI 堆兵冲坡道时压力集中"],
-  },
-  {
-    tag: "B", name: "双口长谷", sub: "谷口在最上头，坡道在中间和最下头，每边 2 个。AI 走到一半就能上来一部分。",
-    build() {
-      const g = grid("E");
-      box(g, 0, N - 1, 10, 11, "M");
-      box(g, 0, 3, 10, 11, "E");
-      box(g, 0, N - 1, 12, 14, ".");
-      box(g, 0, N - 1, 15, 23, "^");
-      box(g, 22, 25, 15, 16, "R"); box(g, 41, 44, 15, 16, "R");
-      mirror(g);
-      return { g, ai: [[12, 4], [34, 4], [12, 43], [34, 43]], me: [[24, 19], [24, 28]] };
-    },
-    pros: ["两个口子分开，AI 会分兵", "我方可以先放中间口，再决定守哪个"],
-    cons: ["中间口太近，一半的兵少挨一半的打"],
-  },
-  {
-    tag: "C", name: "环谷", sub: "高地在正中，一圈窄谷绕着它，被两块山堵成两半。AI 从两个对角进谷，要绕半圈才到坡道，全图 2 个口子。",
-    build() {
-      const g = grid("E");
-      box(g, 7, 40, 7, 40, "M");                // ring of ridge
-      box(g, 9, 38, 9, 38, ".");                // ring valley, 3 squares wide
-      box(g, 12, 35, 12, 35, "^");              // plateau
-      box(g, 7, 8, 9, 12, "E"); box(g, 39, 40, 35, 38, "E");       // ways into the valley
-      box(g, 13, 14, 9, 11, "M"); box(g, 33, 34, 36, 38, "M");     // plugs, so each half is walked the long way
-      box(g, 29, 32, 34, 35, "R"); box(g, 15, 18, 12, 13, "R");    // ramps at the far end of each half
+      const g = grid("E");                      // level 1: the AI's land
+      box(g, 8, 39, 8, 39, "m");                // level 2: ring terrace, 4 squares wide
+      box(g, 12, 35, 12, 35, "^");              // level 3: our plateau
+      box(g, 13, 14, 8, 11, "^"); box(g, 33, 34, 36, 39, "^");     // the plateau reaches the outer cliff, cutting the ring in two
+      box(g, 6, 7, 8, 11, "r"); box(g, 40, 41, 36, 39, "r");       // ramps from level 1 up to the ring
+      box(g, 29, 32, 34, 35, "R"); box(g, 15, 18, 12, 13, "R");    // ramps from the ring up to the plateau, at the far end of each half
       return { g, ai: [[3, 3], [3, 24], [44, 44], [44, 23]], me: [[20, 24], [28, 24]] };
     },
-    pros: ["AI 进谷后要拐弯绕半圈，两条边都在射程里", "高地是方的，造城最舒服"],
-    cons: ["AI 在谷外绕圈时离高地近，投石车可能隔谷打进来", "两个口子在对角，两人各守一个"],
+    pros: ["没有山，全是悬崖，不会跳镜头", "AI 在环道上走半圈（两条边），全程在崖上射程内", "高地是方的，造城舒服；两个口子各守一个"],
+    cons: ["第一层离高地 4 格多，投石车、射石炮能从下面隔着环道打上来", "悬崖高度要实测，太矮 AI 可能直接爬"],
   },
 ];
 
-const COLORS = { ".": "#b89a6a", "^": "#5f8a4a", "R": "#f0d36a", "M": "#4a4a52", "E": "#7d8c6a" };
-const isWater = t => t === "M";
-const height = t => (t === "^" ? 1 : 0);
+const COLORS = { "E": "#6f7d5c", "m": "#b89a6a", "^": "#5f8a4a", "r": "#f0d36a", "R": "#f0d36a" };
+const isWater = t => false;
+// Levels, with each ramp halfway between the two it joins.
+const LEVEL = { "E": 0, "r": 0.5, "m": 1, "R": 1.5, "^": 2 };
+const height = t => LEVEL[t];
 
 // Units may step between squares of the same height, or onto and off a ramp. Diagonals need both sides open.
 function canStep(g, r, c, r2, c2) {
   const a = g[r][c], b = g[r2][c2];
-  if (isWater(b)) return false;
-  return a === "R" || b === "R" || height(a) === height(b);
+  return Math.abs(height(a) - height(b)) <= 0.5;
 }
 function shortestPath(g, from, goals) {
   const dist = grid(Infinity), prev = grid(null), done = grid(false);
@@ -138,7 +111,7 @@ function shortestPath(g, from, goals) {
 function fireZone(g) {
   const z = grid(false);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    if (g[r][c] !== ".") continue;  // only the valley floor counts
+    if (g[r][c] !== "m") continue;  // only the ring terrace counts
     for (let dr = -FIRE_REACH; dr <= FIRE_REACH && !z[r][c]; dr++) for (let dc = -FIRE_REACH; dc <= FIRE_REACH; dc++) {
       const t = g[r + dr]?.[c + dc];
       if (t === "^") { z[r][c] = true; break; }
@@ -148,7 +121,7 @@ function fireZone(g) {
 }
 function isCliff(g, r, c, r2, c2) {
   const b = g[r2]?.[c2];
-  return g[r][c] === "^" && b !== undefined && b !== "^" && b !== "R";
+  return b !== undefined && height(g[r][c]) - height(b) >= 1;
 }
 
 function render(plan) {
