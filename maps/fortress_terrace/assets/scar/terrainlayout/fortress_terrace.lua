@@ -16,8 +16,9 @@
 
 -- Tuning. One coarse square is METERS_PER_SQUARE wide.
 local METERS_PER_SQUARE = 16
--- Plains left round the ring, as a share of the map.
-local PLAINS_SHARE = 0.17
+-- The plateau is a square this share of the map wide; the ring and the plains take the rest.
+-- 0.62 at first; 0.5 takes 30% off the walled-in area, ring and all.
+local PLATEAU_SHARE = 0.5
 -- Two squares, about 32 m: at four the middle of the ring was out of reach of a keep on the plateau.
 local RING_WIDTH = 2
 -- Ramps are this many squares across; each takes the cliff's edge square and the one in front of it.
@@ -63,11 +64,15 @@ for index = 1, #playerTeams do
 	table.insert(playerTeams[index] == defender_team and defenders or attackers, index)
 end
 
--- The ring's outer edge and the plateau's edge, the same on every side.
-local ring_first = math.floor(gridSize * PLAINS_SHARE) + 1
-local ring_last = gridSize + 1 - ring_first
-local top_first = ring_first + RING_WIDTH
-local top_last = ring_last - RING_WIDTH
+-- The plateau in the middle, the same distance from every edge, and the ring round it.
+local plateau_side = math.floor(gridSize * PLATEAU_SHARE + 0.5)
+if (gridSize - plateau_side) % 2 == 1 then
+	plateau_side = plateau_side - 1
+end
+local top_first = (gridSize - plateau_side) / 2 + 1
+local top_last = top_first + plateau_side - 1
+local ring_first = top_first - RING_WIDTH
+local ring_last = top_last + RING_WIDTH
 Box(ring_first, ring_last, ring_first, ring_last, ring)
 Box(top_first, top_last, top_first, top_last, plateau)
 

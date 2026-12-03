@@ -23,8 +23,8 @@ LEVEL = {"tt_plains": 0, "tt_hills_low_rolling": 0.5, "tt_plateau_standard": 1, 
 FILLERS = {"tt_player_start_classic_plains", "tt_gold_large", "tt_stone_large", "tt_holy_site"}
 # A start needs this many squares of its own level all round, for the town center and its resources.
 START_CLEARANCE = 2
-# Attackers must walk at least this many map widths from their start to the nearest defender.
-MIN_WALK = 1.0
+# Attackers must walk at least this many map widths (0.9 since the walled-in area was made 30% smaller) from their start to the nearest defender.
+MIN_WALK = 0.9
 
 
 def load(library, size, teams):
