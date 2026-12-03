@@ -41,8 +41,8 @@ def read_survey(path):
         elif kind == "AT":
             fields = dict(re.findall(r"(\w+)=(\S+)", rest))
             survey["tracks"][fields["from"], fields["kind"]].append((float(fields["x"]), float(fields["z"])))
-        elif kind == "END":
-            survey["ends"].append(rest)
+        elif kind in ("END", "FOOTPRINT"):
+            survey["ends"].append(f"{kind} {rest}")
     rows = int(survey["rows"])
     survey["height"] = np.array([survey["H"][r] for r in range(rows)])
     survey["water"] = np.array([[c == "2" for c in survey["W"][r]] for r in range(rows)])
@@ -201,7 +201,7 @@ def main():
     print(f"survey {survey['width']:.0f} x {survey['length']:.0f} m, layout {grid} squares; "
           f"starts off by {error / max(len(starts), 1):.0f} m on average (swap, x, z = {how})")
     for end in survey["ends"]:
-        print("walker", end)
+        print(end)
     out = out_dir / f"{map_name}_survey.png"
     draw(survey, cells, place, grid, out)
     print(f"wrote {out}")

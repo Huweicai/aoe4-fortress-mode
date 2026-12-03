@@ -1538,6 +1538,12 @@ local SURVEY = {
 	walk_time = 420,
 	walk_arrived = 20,
 	walkers = { { "scout", { "scar_scout" } }, { "villager", { "scar_villager" } }, { "ram", { "scar_ram" } } },
+	-- Buildings measured once the grid is done: each is put up on open ground, measured, then removed.
+	footprints = { "scar_town_center", "scar_house", "scar_barracks", "scar_archeryrange", "scar_stable",
+		"scar_outpost", "scar_keep" },
+	footprint_reach = 40,
+	footprint_step = 0.5,
+	footprint_slack = 0.25,
 }
 local _survey = { }  -- what the survey found so far, and its own helpers
 
@@ -1591,6 +1597,12 @@ function _survey.Header()
 	end
 end
 
+-- Where the probe villager can be put without being moved more than `slack` metres.
+function _survey.Stands(x, z, slack)
+	local ok, spot = pcall(World_GetSpawnablePosition, World_Pos(x, World_GetHeightAt(x, z), z), _survey.entity)
+	return ok and spot ~= nil and math.abs(spot.x - x) + math.abs(spot.z - z) < slack
+end
+
 function _survey.Row(row)
 	local z = -_survey.length / 2 + (row + 0.5) * SURVEY.step
 	local heights, water, stand = { }, { }, { }
@@ -1599,9 +1611,7 @@ function _survey.Row(row)
 		local h = World_GetHeightAt(x, z)
 		heights[#heights + 1] = string.format("%d", math.floor(h * 10 + 0.5))
 		water[#water + 1] = tostring(World_GetTerrainCellType(x, z))
-		local ok, spot = pcall(World_GetSpawnablePosition, World_Pos(x, h, z), _survey.entity)
-		local stands = ok and spot ~= nil and math.abs(spot.x - x) + math.abs(spot.z - z) < SURVEY.stand_distance
-		stand[#stand + 1] = stands and "1" or "0"
+		stand[#stand + 1] = _survey.Stands(x, z, SURVEY.stand_distance) and "1" or "0"
 	end
 	_survey.Write(string.format("H %d %s", row, table.concat(heights, " ")))
 	_survey.Write(string.format("W %d %s", row, table.concat(water)))
@@ -1635,7 +1645,86 @@ function FORT_SurveyTick()
 		Rule_RemoveMe()
 		Guard("survey build", _survey.BuildRows)
 		_survey.Write("GRID DONE")
+		Guard("survey footprints", _survey.StartFootprints)
 	end
+end
+
+-- Open ground for the footprints: the first spot round the first human's start where a keep fits.
+function _survey.OpenSpot()
+	local start = Player_GetStartingPosition(_survey.human.id)
+	local keep = Cardinal_ConvertTypeToEntityBlueprint("scar_keep", _survey.human.id)
+	for radius = 60, 160, 10 do
+		for step = 0, 15 do
+			local angle = step * math.pi / 8
+			local x, z = start.x + radius * math.cos(angle), start.z + radius * math.sin(angle)
+			local h = World_GetHeightAt(x, z)
+			local ok, can = pcall(Player_CanPlaceStructureOnPosition, _survey.human.id, _survey.group, keep,
+				World_Pos(x, h, z), World_Pos(x, h, z + 1))
+			if ok and can then
+				return World_Pos(x, h, z)
+			end
+		end
+	end
+end
+
+-- How far from the centre a villager first fits, in one direction.
+function _survey.Extent(center, dx, dz)
+	for distance = 0, SURVEY.footprint_reach, SURVEY.footprint_step do
+		if _survey.Stands(center.x + dx * distance, center.z + dz * distance, SURVEY.footprint_slack) then
+			return distance
+		end
+	end
+	return SURVEY.footprint_reach
+end
+
+function _survey.MeasureFootprint(label)
+	local c = _survey.spot
+	local east, west = _survey.Extent(c, 1, 0), _survey.Extent(c, -1, 0)
+	local north, south = _survey.Extent(c, 0, 1), _survey.Extent(c, 0, -1)
+	_survey.Write(string.format("FOOTPRINT type=%s x=%.1f z=%.1f width_x=%.1f width_z=%.1f", label, c.x, c.z,
+		east + west, north + south))
+end
+
+function _survey.StartFootprints()
+	_survey.spot = _survey.OpenSpot()
+	if _survey.spot == nil then
+		_survey.Write("FOOTPRINT none: no open ground near the first human")
+		return
+	end
+	-- Open ground first: what a villager alone blocks, to take off every building's width.
+	_survey.MeasureFootprint("none")
+	_survey.next_footprint = 1
+	Rule_AddInterval(FORT_SurveyFootprint, SURVEY.tick)
+end
+
+-- Every other tick puts a building up, and the next measures and removes it, once the pathing has caught up.
+function FORT_SurveyFootprint()
+	if _survey.building ~= nil then
+		Guard("survey footprint", _survey.MeasureFootprint, _survey.building_type)
+		pcall(Entity_Destroy, _survey.building)
+		_survey.building = nil
+		_survey.next_footprint = _survey.next_footprint + 1
+		return
+	end
+	local type_name = SURVEY.footprints[_survey.next_footprint]
+	if type_name == nil then
+		Rule_RemoveMe()
+		_survey.Write("FOOTPRINTS DONE")
+		return
+	end
+	local ok, ebp = pcall(Cardinal_ConvertTypeToEntityBlueprint, type_name, _survey.human.id)
+	local created, entity = false, nil
+	if ok and ebp ~= nil then
+		created, entity = pcall(Entity_Create, ebp, _survey.human.id, _survey.spot, true)
+	end
+	if not created or entity == nil then
+		_survey.Write("FOOTPRINT type=" .. type_name .. " not built")
+		_survey.next_footprint = _survey.next_footprint + 1
+		return
+	end
+	Entity_Spawn(entity)
+	pcall(Entity_ForceConstruct, entity)
+	_survey.building, _survey.building_type = entity, type_name
 end
 
 function _survey.ClosestHumanStart(position)
@@ -1752,7 +1841,7 @@ function FORT_Start()
 end
 
 function FORT_OnGameOver()
-	for _, rule in ipairs({ FORT_ScoutTick, FORT_CheckMonkHealing, FORT_LogPerf, FORT_AddStartingVillagers, FORT_SurvivalWin, FORT_UpdateVillagerCaps, FORT_StartWaves, FORT_SpawnWave, FORT_SpawnBatch, FORT_OrderWaves, FORT_StartSurvey, FORT_SurveyTick, FORT_SurveyWalkers }) do
+	for _, rule in ipairs({ FORT_ScoutTick, FORT_CheckMonkHealing, FORT_LogPerf, FORT_AddStartingVillagers, FORT_SurvivalWin, FORT_UpdateVillagerCaps, FORT_StartWaves, FORT_SpawnWave, FORT_SpawnBatch, FORT_OrderWaves, FORT_StartSurvey, FORT_SurveyTick, FORT_SurveyWalkers, FORT_SurveyFootprint }) do
 		pcall(Rule_Remove, rule)
 	end
 end
