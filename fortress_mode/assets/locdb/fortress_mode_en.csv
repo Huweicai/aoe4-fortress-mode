@@ -149,3 +149,7 @@
 148,,,,,,28 (no cap)
 149,,,,,,Siege per Wave
 150,,,,,,"Most rams and bombards in one wave. Each wave brings a few more, up to 28."
+151,,,,,,Off
+152,,,,,,On
+153,,,,,,Terrain Survey
+154,,,,,,For map testing: writes the real terrain and walking routes to fortress_survey.txt in the game's documents folder.

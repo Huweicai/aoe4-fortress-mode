@@ -705,6 +705,7 @@
 <DataValue Name="WinCondition::EnumerationOptionUIDescriptor">15747750789143844829</DataValue>
 <DataValue Name="WinCondition::EnumerationOptionUIDescriptor">12693264000161518534</DataValue>
 <DataValue Name="WinCondition::EnumerationOptionUIDescriptor">6789295646230650590</DataValue>
+<DataValue Name="WinCondition::EnumerationOptionUIDescriptor">14110943701594103852</DataValue>
 <DataObject Name="" Type="WinCondition::EnumerationOptionUIDescriptor" Id="15988454792378307663" OwnerId="12138662019676419135">
 <DataProperty Name="#BaseTypes" Type="String" Value="WinCondition::OptionUIDescriptor#0|"/>
 <DataProperty Name="m_key" Type="String" Value="option_unit_health"/>
@@ -4264,6 +4265,94 @@
 <DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
 <DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
 <DataProperty Name="m_locStringKey" Type="Int32" Value="149"/>
+</DataObject>
+</DataProperty>
+</DataObject>
+<DataObject Name="" Type="WinCondition::EnumerationOptionUIDescriptor" Id="14110943701594103852" OwnerId="12138662019676419135">
+<DataProperty Name="#BaseTypes" Type="String" Value="WinCondition::OptionUIDescriptor#0|"/>
+<DataProperty Name="m_key" Type="String" Value="option_terrain_survey"/>
+<DataProperty Name="m_enumItems" Type="Object">
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">2594997660393164878</DataValue>
+<DataValue Name="WinCondition::OptionEnumItemUIDescriptor">18359064363857684973</DataValue>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="2594997660393164878" OwnerId="14110943701594103852">
+<DataProperty Name="m_key" Type="String" Value="terrain_survey_off"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">8570278966081155565</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="8570278966081155565" OwnerId="2594997660393164878">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="151"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">6395281343553576611</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="6395281343553576611" OwnerId="2594997660393164878">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="151"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="true"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+<DataObject Name="" Type="WinCondition::OptionEnumItemUIDescriptor" Id="18359064363857684973" OwnerId="14110943701594103852">
+<DataProperty Name="m_key" Type="String" Value="terrain_survey_1"/>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">15038971661658096991</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="15038971661658096991" OwnerId="18359064363857684973">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="152"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">2871508662457292649</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="2871508662457292649" OwnerId="18359064363857684973">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="152"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_isDefaultValue" Type="Bool" Value="false"/>
+<DataProperty Name="m_devOnly" Type="Bool" Value="false"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feSummaryName" Type="Object">
+<DataValue Name="util::ReflectLocString">16029320266239679132</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="16029320266239679132" OwnerId="14110943701594103852">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="153"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feDescriptionTooltip" Type="Object">
+<DataValue Name="util::ReflectLocString">13907264272285251802</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="13907264272285251802" OwnerId="14110943701594103852">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="154"/>
+</DataObject>
+</DataProperty>
+<DataProperty Name="m_feName" Type="Object">
+<DataValue Name="util::ReflectLocString">6460552601629027270</DataValue>
+<DataObject Name="" Type="util::ReflectLocString" Id="6460552601629027270" OwnerId="14110943701594103852">
+<DataProperty Name="m_modPart2" Type="UInt32" Value="524180108"/>
+<DataProperty Name="m_modPart3" Type="UInt32" Value="1121564512"/>
+<DataProperty Name="m_modPart0" Type="UInt32" Value="2134649364"/>
+<DataProperty Name="m_modPart1" Type="UInt32" Value="1294048110"/>
+<DataProperty Name="m_locStringKey" Type="Int32" Value="153"/>
 </DataObject>
 </DataProperty>
 </DataObject>

@@ -24,6 +24,8 @@ TITLES = {
     "fortress_hill": "山顶要塞 · Fortress Hill",
     "fortress_pass": "隘口要塞 · Fortress Pass",
     "fortress_twin_bridge": "双桥要塞 · Fortress Twin Bridge",
+    "fortress_terrace": "盘山要塞 · Fortress Terrace",
+    "terrain_lab": "地形试验场 · Terrain Lab",
 }
 # Tags under the map in the lobby, from map_gen\map_gen_ui_characteristic, as the official maps use them.
 CHARACTERISTICS = {
@@ -32,6 +34,8 @@ CHARACTERISTICS = {
     "fortress_hill": ["choke_point", "limited_naval", "more_gold", "more_stone"],
     "fortress_pass": ["choke_point", "limited_naval", "more_gold", "more_stone"],
     "fortress_twin_bridge": ["choke_point", "lanes", "limited_naval"],
+    "fortress_terrace": ["choke_point", "limited_naval", "more_gold", "more_stone"],
+    "terrain_lab": ["limited_naval"],
 }
 PLAYSTYLE_TAGS = ["casual"]
 # Mod description, two lobby notes and the lobby description, each in Chinese then English, in the voice of the
@@ -60,6 +64,18 @@ TEXTS = {
         "人数较少的队伍出生在山顶 / The smaller team starts on the hill",
         "每段护城河上有两座相邻的陆桥 / Each side of the moat has a pair of close land bridges",
         "护城河环绕着中央的小山，山顶资源充足，四角是开阔的平原。陆桥是上山的唯一道路，攻守都围绕它们展开。 / A moat surrounds the hill in the middle, rich in resources, with open plains in the corners. The land bridges are the only way up, and every fight turns on them.",
+    ),
+    "fortress_terrace": (
+        "三层台地层层叠起，只靠悬崖分隔，像一条盘山公路。 / Three levels of ground stacked one above the other, parted only by cliffs, like a mountain road.",
+        "1 号位所在的队伍出生在最高的台地上 / The team of the first player starts on the highest level",
+        "环道被高台截成两半，每半只有一道坡通往高台 / The plateau cuts the ring terrace in two, each half with one ramp up",
+        "平原上的一道坡通往环绕高台的环道，环道走过两条边才到另一道坡，坡上便是高台。整条环道都在高台悬崖之下。 / A ramp from the plains climbs onto the ring terrace round the plateau, and only after two sides of it does a second ramp lead on up. All the way, the ring runs below the plateau's cliffs.",
+    ),
+    "terrain_lab": (
+        "测试用地图：一格一种地形，用来测量悬崖、坡道、水和山在游戏里的真实样子。 / A test map: one kind of terrain per slot, to measure what cliffs, ramps, water and mountains really look like in the game.",
+        "配合堡垒模式的地形采集选项使用 / Use with Fortress Mode's Terrain Survey option",
+        "玩家出生在地图底部一排 / Players start in a row along the bottom",
+        "测试用地图，不适合正常对局。 / A map for testing, not for playing.",
     ),
     "fortress_pass": (
         "北方的盆地被护城河环绕，每座盆地只有一座陆桥通往南方平原。 / Moated basins in the north, each with a single land bridge to the plains in the south.",

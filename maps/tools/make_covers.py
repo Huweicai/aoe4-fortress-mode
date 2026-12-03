@@ -1,6 +1,6 @@
 """Draws the Mod Hub cover and thumbnail of each map from its real layout.
 
-Run: python3 maps/tools/make_covers.py <library dir>
+Run: python3 maps/tools/make_covers.py <library dir> [map ...]
 The library dir is scar/terrainlayout/library extracted from Data.sga (tools/sga.py). Needs lua, Pillow and numpy.
 Writes maps/<map>/publish/cover.png (1920x1080), mod.png (the Mod Hub thumbnail) and icon.png (the lobby icon).
 """
@@ -27,7 +27,12 @@ MAPS = {
     "fortress_twin_bridge": (3, "FORTRESS TWIN BRIDGE"),
     "fortress_hill": (5, "FORTRESS HILL"),
     "fortress_pass": (2, "FORTRESS PASS"),
+    "fortress_terrace": (1, "FORTRESS TERRACE"),
+    "terrain_lab": (1, "TERRAIN LAB"),
 }
+# The art knows one kind of raised ground, drawn for ",", and one kind of hill, for "h".
+ART_GLYPHS = str.maketrans({"g": ",", ";": ",", "^": ",", "m": ",", "A": ",", "n": "h", "M": "#", "X": "#",
+                            "v": ".", "u": "."})
 # The Mod Hub thumbnail: 16:9, no larger than other authors have published without trouble.
 THUMBNAIL = (1600, 900)
 # The lobby icon, as large as the official ones.
@@ -42,7 +47,7 @@ def layout(map_name, library, seed):
     preview = ROOT / "maps" / "tests" / "preview.lua"
     output = subprocess.run(["lua", str(preview), str(script), library, "640", TEAMS, str(seed)],
                             check=True, capture_output=True, text=True).stdout
-    return [line for line in output.splitlines()[1:] if line]
+    return [line.translate(ART_GLYPHS) for line in output.splitlines()[1:] if line]
 
 
 def cover(title, rows):
@@ -64,7 +69,10 @@ def cover(title, rows):
 
 def main():
     library = sys.argv[1]
+    chosen = sys.argv[2:] or list(MAPS)
     for map_name, (seed, title) in MAPS.items():
+        if map_name not in chosen:
+            continue
         rows = layout(map_name, library, seed)
         publish = ROOT / "maps" / map_name / "publish"
         publish.mkdir(exist_ok=True)

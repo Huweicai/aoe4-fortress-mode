@@ -149,3 +149,7 @@
 148,28 (no cap),28（不限）
 149,Siege per Wave,每波攻城器械上限
 150,"Most rams and bombards in one wave. Each wave brings a few more, up to 28.",每波最多带多少冲车和手推炮。每波会比上一波多几辆，最多 28 辆。
+151,Off,关
+152,On,开
+153,Terrain Survey,地形采集
+154,For map testing: writes the real terrain and walking routes to fortress_survey.txt in the game's documents folder.,测地图用：把实际地形和行军路线写进游戏文档目录的 fortress_survey.txt。

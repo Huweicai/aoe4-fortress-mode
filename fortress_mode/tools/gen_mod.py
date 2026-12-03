@@ -129,6 +129,10 @@ OPTIONS = [
      "wave_siege_28", [("wave_siege_off", ("None", "不带"))]
      + [(key, label) if key != "wave_siege_28" else (key, ("28 (no cap)", "28（不限）"))
         for key, label in counts("wave_siege", [2, 4, 6, 8, 10, 12, 15, 20, 28])]),
+    ("option_terrain_survey", "Terrain Survey", "地形采集",
+     "For map testing: writes the real terrain and walking routes to fortress_survey.txt in the game's documents folder.",
+     "测地图用：把实际地形和行军路线写进游戏文档目录的 fortress_survey.txt。",
+     "terrain_survey_off", [("terrain_survey_off", ("Off", "关")), ("terrain_survey_1", ("On", "开"))]),
 ]
 
 

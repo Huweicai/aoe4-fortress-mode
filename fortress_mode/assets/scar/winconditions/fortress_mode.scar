@@ -148,6 +148,8 @@ local _settings = {
 	wave_interval = 60,
 	-- Most siege in one wave; the growth below reaches 28 at most.
 	wave_siege = 28,
+	-- 1 writes the terrain survey below; dev launches always do.
+	terrain_survey = 0,
 }
 
 -- Numeric option keys carry their value: "wave_every_70" is 70 seconds, "unit_hp_175" with a scale of 100 is x1.75,
@@ -203,6 +205,7 @@ local function ReadOptions()
 	_settings.wave_first = ReadNumber(section, "option_wave_first", "first_wave", 1, _settings.wave_first)
 	_settings.wave_interval = ReadNumber(section, "option_wave_interval", "wave_every", 1, _settings.wave_interval)
 	_settings.wave_siege = ReadNumber(section, "option_wave_siege", "wave_siege", 1, _settings.wave_siege)
+	_settings.terrain_survey = ReadNumber(section, "option_terrain_survey", "terrain_survey", 1, _settings.terrain_survey)
 end
 
 -- Collects blueprints of the given types, without duplicates.
@@ -1515,6 +1518,200 @@ local function MultiplyMinerals()
 	DebugLog(string.format("minerals: %d deposits x%s", changed, tostring(_settings.minerals)))
 end
 
+-- Terrain survey: writes what the map generator really built to Documents\My Games\Age of Empires IV, so a layout
+-- can be checked against its design without screenshots. One line per row of samples, rows running along z:
+--   H <row> heights in decimetres     W <row> 0 sky, 1 land, 2 water     P <row> 1 where a villager can stand
+--   B <row> 1 where a house can be placed, on a coarser grid
+-- Walkers sent from each AI start to the nearest human start log where they are every few seconds, so a log shows
+-- the way units really take, ramps and all.
+-- One table for all of it: the main chunk is close to Lua's limit of 200 locals.
+local SURVEY = {
+	-- userdata: is Documents\My Games\Age of Empires IV; scarlog: is tried when that alias cannot be written.
+	files = { "userdata:fortress_survey.txt", "scarlog:fortress_survey.txt" },
+	step = 4,
+	build_step = 16,
+	rows_per_tick = 4,
+	tick = 0.25,
+	start_delay = 3,
+	stand_distance = 1.5,
+	walk_log_interval = 3,
+	walk_time = 420,
+	walk_arrived = 20,
+	walkers = { { "scout", { "scar_scout" } }, { "villager", { "scar_villager" } }, { "ram", { "scar_ram" } } },
+}
+local _survey = { }  -- what the survey found so far, and its own helpers
+
+function _survey.Write(line)
+	if _survey.file ~= nil then
+		pcall(Misc_AppendToFile, _survey.file, line .. "\n")
+	end
+	pcall(print, "[SURVEY] " .. line)
+end
+
+function _survey.Human()
+	for _, player in ipairs(PLAYERS) do
+		if not AI_IsAIPlayer(player.id) then
+			return player
+		end
+	end
+	return PLAYERS[1]
+end
+
+-- One villager of the first human stands in for every unit: where it can be spawned, a unit can stand.
+function _survey.Probe()
+	local human = _survey.Human()
+	local group = SGroup_CreateIfNotFound("fort_survey_probe")
+	local sbp = ResolveSquad({ "scar_villager" }, human.id)
+	UnitEntry_DeploySquads(human.id, group, { { sbp = sbp, numSquads = 1 } }, Player_GetStartingPosition(human.id))
+	SGroup_SetInvulnerable(group, true)
+	_survey.human = human
+	_survey.group = group
+	_survey.entity = Squad_GetFirstEntity(SGroup_GetSpawnedSquadAt(group, 1))
+	_survey.house = Cardinal_ConvertTypeToEntityBlueprint("scar_house", human.id)
+end
+
+function _survey.Header()
+	for _, file in ipairs(SURVEY.files) do
+		local ok, written = pcall(Misc_WriteFile, file, "# fortress mode terrain survey\n")
+		if ok and written ~= nil and written > 0 then
+			_survey.file = file
+			break
+		end
+	end
+	_survey.width, _survey.length = World_GetWidth(), World_GetLength()
+	_survey.columns = math.floor(_survey.width / SURVEY.step)
+	_survey.rows = math.floor(_survey.length / SURVEY.step)
+	_survey.Write(string.format("SURVEY width=%.0f length=%.0f step=%d columns=%d rows=%d build_step=%d",
+		_survey.width, _survey.length, SURVEY.step, _survey.columns, _survey.rows, SURVEY.build_step))
+	_survey.Write("# sample (row, col) sits at x = -width/2 + (col + 0.5) * step, z = -length/2 + (row + 0.5) * step")
+	for _, player in ipairs(PLAYERS) do
+		local start = Player_GetStartingPosition(player.id)
+		_survey.Write(string.format("PLAYER index=%d ai=%s team=%d x=%.1f z=%.1f h=%.1f", player.index,
+			tostring(AI_IsAIPlayer(player.id)), Player_GetTeam(player.id), start.x, start.z, World_GetHeightAt(start.x, start.z)))
+	end
+end
+
+function _survey.Row(row)
+	local z = -_survey.length / 2 + (row + 0.5) * SURVEY.step
+	local heights, water, stand = { }, { }, { }
+	for col = 0, _survey.columns - 1 do
+		local x = -_survey.width / 2 + (col + 0.5) * SURVEY.step
+		local h = World_GetHeightAt(x, z)
+		heights[#heights + 1] = string.format("%d", math.floor(h * 10 + 0.5))
+		water[#water + 1] = tostring(World_GetTerrainCellType(x, z))
+		local ok, spot = pcall(World_GetSpawnablePosition, World_Pos(x, h, z), _survey.entity)
+		local stands = ok and spot ~= nil and math.abs(spot.x - x) + math.abs(spot.z - z) < SURVEY.stand_distance
+		stand[#stand + 1] = stands and "1" or "0"
+	end
+	_survey.Write(string.format("H %d %s", row, table.concat(heights, " ")))
+	_survey.Write(string.format("W %d %s", row, table.concat(water)))
+	_survey.Write(string.format("P %d %s", row, table.concat(stand)))
+end
+
+function _survey.BuildRows()
+	local columns = math.floor(_survey.width / SURVEY.build_step)
+	local rows = math.floor(_survey.length / SURVEY.build_step)
+	for row = 0, rows - 1 do
+		local z = -_survey.length / 2 + (row + 0.5) * SURVEY.build_step
+		local line = { }
+		for col = 0, columns - 1 do
+			local x = -_survey.width / 2 + (col + 0.5) * SURVEY.build_step
+			local h = World_GetHeightAt(x, z)
+			local ok, can = pcall(Player_CanPlaceStructureOnPosition, _survey.human.id, _survey.group, _survey.house,
+				World_Pos(x, h, z), World_Pos(x, h, z + 1))
+			line[#line + 1] = ok and (can and "1" or "0") or "?"
+		end
+		_survey.Write(string.format("B %d %s", row, table.concat(line)))
+	end
+end
+
+function FORT_SurveyTick()
+	local last = math.min(_survey.next_row + SURVEY.rows_per_tick, _survey.rows) - 1
+	for row = _survey.next_row, last do
+		Guard("survey row", _survey.Row, row)
+	end
+	_survey.next_row = last + 1
+	if _survey.next_row >= _survey.rows then
+		Rule_RemoveMe()
+		Guard("survey build", _survey.BuildRows)
+		_survey.Write("GRID DONE")
+	end
+end
+
+function _survey.ClosestHumanStart(position)
+	local best, best_distance = nil, math.huge
+	for _, player in ipairs(PLAYERS) do
+		if not AI_IsAIPlayer(player.id) then
+			local start = Player_GetStartingPosition(player.id)
+			local distance = World_DistancePointToPoint(start, position)
+			if distance < best_distance then
+				best, best_distance = start, distance
+			end
+		end
+	end
+	return best
+end
+
+-- Walkers belong to the first human, so the AI never takes them over, and cannot be hurt.
+function _survey.SendWalkers()
+	_survey.walkers = { }
+	for _, player in ipairs(PLAYERS) do
+		if AI_IsAIPlayer(player.id) then
+			local start = Player_GetStartingPosition(player.id)
+			local target = _survey.ClosestHumanStart(start)
+			for _, kind in ipairs(SURVEY.walkers) do
+				local sbp = ResolveSquad(kind[2], _survey.human.id)
+				if sbp ~= nil and target ~= nil then
+					local group = SGroup_CreateIfNotFound(string.format("fort_survey_walk_%d_%s", player.index, kind[1]))
+					UnitEntry_DeploySquads(_survey.human.id, group, { { sbp = sbp, numSquads = 1 } }, start)
+					SGroup_SetInvulnerable(group, true)
+					Cmd_Move(group, target)
+					table.insert(_survey.walkers, { group = group, from = player.index, kind = kind[1], target = target, started = World_GetGameTime() })
+					_survey.Write(string.format("WALK from=%d kind=%s target=%.1f,%.1f", player.index, kind[1], target.x, target.z))
+				end
+			end
+		end
+	end
+end
+
+function FORT_SurveyWalkers()
+	local now = World_GetGameTime()
+	local moving = 0
+	for _, walker in ipairs(_survey.walkers) do
+		if not walker.done and SGroup_CountSpawned(walker.group) > 0 then
+			local position = SGroup_GetPosition(walker.group)
+			local distance = World_DistancePointToPoint(position, walker.target)
+			local elapsed = now - walker.started
+			_survey.Write(string.format("AT from=%d kind=%s t=%.0f x=%.1f z=%.1f h=%.1f left=%.0f", walker.from, walker.kind,
+				elapsed, position.x, position.z, World_GetHeightAt(position.x, position.z), distance))
+			if distance < SURVEY.walk_arrived or elapsed > SURVEY.walk_time then
+				walker.done = true
+				_survey.Write(string.format("END from=%d kind=%s t=%.0f arrived=%s", walker.from, walker.kind, elapsed,
+					tostring(distance < SURVEY.walk_arrived)))
+			else
+				moving = moving + 1
+			end
+		end
+	end
+	if moving == 0 then
+		Rule_RemoveMe()
+		_survey.Write("WALK DONE")
+	end
+end
+
+function FORT_StartSurvey()
+	Guard("survey header", _survey.Header)
+	Guard("survey probe", _survey.Probe)
+	if _survey.entity ~= nil and _survey.width ~= nil then
+		_survey.next_row = 0
+		Guard("survey grid", Rule_AddInterval, FORT_SurveyTick, SURVEY.tick)
+	end
+	Guard("survey walkers", _survey.SendWalkers)
+	if _survey.walkers ~= nil and #_survey.walkers > 0 then
+		Guard("survey walkers", Rule_AddInterval, FORT_SurveyWalkers, SURVEY.walk_log_interval)
+	end
+end
+
 function FORT_Start()
 	-- Upgrades are completed once the match runs, like the ones official modes hand out.
 	for _, player in ipairs(PLAYERS) do
@@ -1549,10 +1746,13 @@ function FORT_Start()
 	if DEBUG_WAVES then
 		Guard("perf log", Rule_AddInterval, FORT_LogPerf, 1)
 	end
+	if _settings.terrain_survey > 0 or DEBUG_WAVES then
+		Guard("survey", Rule_AddOneShot, FORT_StartSurvey, SURVEY.start_delay)
+	end
 end
 
 function FORT_OnGameOver()
-	for _, rule in ipairs({ FORT_ScoutTick, FORT_CheckMonkHealing, FORT_LogPerf, FORT_AddStartingVillagers, FORT_SurvivalWin, FORT_UpdateVillagerCaps, FORT_StartWaves, FORT_SpawnWave, FORT_SpawnBatch, FORT_OrderWaves }) do
+	for _, rule in ipairs({ FORT_ScoutTick, FORT_CheckMonkHealing, FORT_LogPerf, FORT_AddStartingVillagers, FORT_SurvivalWin, FORT_UpdateVillagerCaps, FORT_StartWaves, FORT_SpawnWave, FORT_SpawnBatch, FORT_OrderWaves, FORT_StartSurvey, FORT_SurveyTick, FORT_SurveyWalkers }) do
 		pcall(Rule_Remove, rule)
 	end
 end

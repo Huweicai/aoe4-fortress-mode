@@ -1,4 +1,4 @@
--- Prints a map layout as ASCII. Run: lua maps/tests/preview.lua <layout.lua> <library dir> <map size m> <teams, e.g. 1,1,2,2,2,2> [seed]
+-- Prints a map layout as ASCII. Run: lua maps/tests/preview.lua <layout.lua> <library dir> <map size m> <teams, e.g. 1,1,2,2,2,2> [seed] [raw]
 -- The library dir is scar/terrainlayout/library extracted from Data.sga (tools/sga.py).
 local layout, library, size, team_list, seed = arg[1], arg[2], tonumber(arg[3]), arg[4], tonumber(arg[5] or 1)
 setmetatable(_G, { __index = function(_, name) if name:match("^tt_") then return name end end })
@@ -20,7 +20,17 @@ if SetUpGrid == nil then
 end
 dofile(layout)
 print = real_print
-local glyph = { tt_plains = ".", tt_clearing_neutral = ".", tt_impasse_mountains = "#", tt_mountains_small = "#", tt_impasse_trees_plains = "T", tt_hills_low_rolling = "h", tt_gold_large = "G", tt_stone_large = "S", tt_holy_site = "H", tt_lake_deep = "~", tt_ocean = "~", tt_ocean_shore = "s", tt_lake_medium_fish_single_precise = "f", tt_plateau_low = ",", tt_hills_gentle_rolling = ",", tt_hills_low_rolling = "h" }
+local glyph = { tt_plains = ".", tt_clearing_neutral = ".", tt_impasse_mountains = "X", tt_mountains_small = "#", tt_mountains = "M", tt_impasse_trees_plains = "T", tt_hills_low_rolling = "h", tt_hills_med_rolling = "n", tt_hills_gentle_rolling = "g", tt_gold_large = "G", tt_stone_large = "S", tt_holy_site = "H", tt_lake_deep = "~", tt_ocean = "~", tt_ocean_shore = "s", tt_lake_medium_fish_single_precise = "f", tt_plateau_low = ",", tt_plateau_low_fine_grid = ";", tt_plateau_standard = "^", tt_plateau_med = "m", tt_plateau_high = "A", tt_valley = "v", tt_valley_shallow = "u" }
+-- "raw" as a sixth argument prints one line per square instead, for tools: row, col, terrain, player number or 0.
+if arg[6] == "raw" then
+	for r = 1, gridSize do
+		for c = 1, gridSize do
+			local cell = terrainLayoutResult[r][c]
+			print(string.format("%d %d %s %d", r, c, cell.terrainType, cell.playerIndex and cell.playerIndex + 1 or 0))
+		end
+	end
+	return
+end
 print(string.format("grid %dx%d, %d m per square", gridSize, gridSize, math.floor(size / gridSize)))
 for r = 1, gridSize do
 	local line = { }
