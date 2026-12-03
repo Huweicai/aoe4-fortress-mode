@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>悬崖长谷 · 方案</title>
+<style>
+  :root { --bg:#14171c; --card:#1d2128; --ink:#e8e4d8; --dim:#9aa0a8; --gold:#d9b25f; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system, "PingFang SC", sans-serif; }
+  header { padding:24px 24px 8px; }
+  h1 { margin:0; font-size:22px; color:var(--gold); }
+  header p { margin:6px 0 0; color:var(--dim); }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; padding:8px 24px 0; color:var(--dim); font-size:13px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; padding:18px 24px 32px; }
+  .card { background:var(--card); border-radius:10px; padding:16px; }
+  .card h2 { margin:0 0 2px; font-size:17px; }
+  .card .tag { color:var(--gold); font-weight:600; margin-right:6px; }
+  .card .sub { color:var(--dim); margin:0 0 10px; font-size:13px; }
+  svg { width:100%; height:auto; display:block; border-radius:6px; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  td { padding:3px 0; border-bottom:1px solid #2a2f38; }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  ul { margin:10px 0 0; padding-left:18px; font-size:13px; }
+  li.pro::marker { content:"＋ "; color:#7fc48a; }
+  li.con::marker { content:"－ "; color:#e07a6a; }
+  .note { margin:0 24px 32px; padding:12px 16px; background:#262a1e; border-left:3px solid var(--gold); border-radius:6px; font-size:13px; color:#d8d2bd; }
+</style>
+</head>
+<body>
+<header>
+  <h1>悬崖长谷 · 三个方案</h1>
+  <p>我方在中间高地，左右各一路 AI。外侧用深水挡住，AI 只能从一座陆桥进山谷，然后贴着悬崖走到坡道才能上来。红线是按地形算出来的 AI 最短路线。</p>
+</header>
+<div class="legend">
+  <span><i style="background:#c9a66b"></i>高地（我方）</span>
+  <span><i style="background:#5b3a22"></i>悬崖</span>
+  <span><i style="background:#f0d36a"></i>坡道</span>
+  <span><i style="background:#56704a"></i>山谷/低地</span>
+  <span><i style="background:rgba(230,80,60,.55)"></i>悬崖火力区（崖边 5 格内，约箭塔射程）</span>
+  <span><i style="background:#2f5d86"></i>深水</span>
+  <span><i style="background:#3d8bff;border-radius:50%"></i>我方</span>
+  <span><i style="background:#e5483a;border-radius:50%"></i>AI</span>
+</div>
+<div class="grid" id="cards"></div>
+<div class="note">
+  实现说明：外墙用深水 + 陆桥，H 型和双桥已经验证过，不会跳镜头。内墙用高地悬崖，之前的 Fortress Hill 第一版用过低高地，后来为了码头改成了缓坡。悬崖要高到 AI 爬不上去，选定方案后先做一版进游戏实测。<br>
+  一格 = 16 米，地图按 48×48 格（768 米，4 人图大小）画。
+</div>
+<script>
+const N = 48, PX = 10, SQUARE_M = 16, FIRE_REACH = 5;
+
+function grid(fill) { return Array.from({ length: N }, () => Array(N).fill(fill)); }
+// Fill the left half, then mirror it onto the right.
+function mirror(g) { for (let r = 0; r < N; r++) for (let c = 0; c < N / 2; c++) g[r][N - 1 - c] = g[r][c]; return g; }
+function box(g, r0, r1, c0, c1, t) { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) g[r][c] = t; }
+
+const PLANS = [
+  {
+    tag: "A", name: "回廊", sub: "陆桥在山谷正中，坡道在两头。AI 进谷后往上或往下各走半张图。",
+    build() {
+      const g = grid(".");
+      box(g, 0, N - 1, 15, 23, "^");            // plateau, left half
+      box(g, 0, N - 1, 8, 9, "~");              // outer water wall
+      box(g, 22, 25, 8, 9, ".");                // land bridge
+      box(g, 3, 6, 15, 16, "R"); box(g, 41, 44, 15, 16, "R");
+      mirror(g);
+      return { g, ai: [[12, 3], [35, 3], [12, 44], [35, 44]], me: [[24, 20], [24, 27]] };
+    },
+    pros: ["两个坡道离得远，AI 会分兵，单路压力小", "我方在中间，两头支援距离一样"],
+    cons: ["两个坡道相距 38 格，一人要守两头，跑来跑去"],
+  },
+  {
+    tag: "B", name: "长谷", sub: "陆桥在山谷最上头，两个坡道都在最下头。AI 要贴着悬崖走完整条谷。",
+    build() {
+      const g = grid(".");
+      box(g, 0, N - 1, 15, 23, "^");
+      box(g, 0, N - 1, 8, 9, "~");
+      box(g, 2, 5, 8, 9, ".");
+      box(g, 32, 35, 15, 16, "R"); box(g, 41, 44, 15, 16, "R");
+      mirror(g);
+      return { g, ai: [[10, 3], [34, 3], [10, 44], [34, 44]], me: [[38, 21], [38, 26]] };
+    },
+    pros: ["整条山谷都在火力区，敌军全程挨打", "两个坡道挨着，一个人好守", "炮塔可以沿崖边排一长条"],
+    cons: ["上半块高地离坡道远，基本只用来摆防御"],
+  },
+  {
+    tag: "C", name: "折返", sub: "外谷往上走，绕过水舌头再沿内谷往下走到坡道。路最长，两段都在射程里。",
+    build() {
+      const g = grid(".");
+      box(g, 0, N - 1, 18, 23, "^");
+      box(g, 0, N - 1, 6, 7, "~");              // outer wall
+      box(g, 40, 43, 6, 7, ".");                // bridge at the bottom
+      box(g, 8, N - 1, 12, 13, "~");            // water tongue between the two channels
+      box(g, 26, 29, 18, 19, "R"); box(g, 40, 43, 18, 19, "R");
+      mirror(g);
+      return { g, ai: [[12, 2], [36, 2], [12, 45], [36, 45]], me: [[34, 21], [34, 26]] };
+    },
+    pros: ["行军最长，约是 B 的两倍", "外谷离崖边 6 格以上，箭塔够不着，只有炮能打到"],
+    cons: ["高地最窄（12 格），造城空间小", "地形复杂，地图生成风险最高"],
+  },
+];
+
+const COLORS = { ".": "#56704a", "^": "#c9a66b", "R": "#f0d36a", "~": "#2f5d86" };
+const isWater = t => t === "~";
+const height = t => (t === "^" ? 1 : 0);
+
+// Units may step between squares of the same height, or onto and off a ramp. Diagonals need both sides open.
+function canStep(g, r, c, r2, c2) {
+  const a = g[r][c], b = g[r2][c2];
+  if (isWater(b)) return false;
+  return a === "R" || b === "R" || height(a) === height(b);
+}
+function shortestPath(g, from, goals) {
+  const dist = grid(Infinity), prev = grid(null), done = grid(false);
+  dist[from[0]][from[1]] = 0;
+  const key = (r, c) => goals.some(([gr, gc]) => gr === r && gc === c);
+  for (;;) {
+    let best = null;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
+      if (!done[r][c] && dist[r][c] < Infinity && (!best || dist[r][c] < dist[best[0]][best[1]])) best = [r, c];
+    if (!best) return null;
+    const [r, c] = best; done[r][c] = true;
+    if (key(r, c)) { const path = []; for (let p = best; p; p = prev[p[0]][p[1]]) path.unshift(p); return { path, len: dist[r][c] }; }
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const r2 = r + dr, c2 = c + dc;
+      if ((!dr && !dc) || r2 < 0 || c2 < 0 || r2 >= N || c2 >= N || !canStep(g, r, c, r2, c2)) continue;
+      if (dr && dc && !(canStep(g, r, c, r + dr, c) && canStep(g, r, c, r, c + dc))) continue;
+      const d = dist[r][c] + (dr && dc ? Math.SQRT2 : 1);
+      if (d < dist[r2][c2]) { dist[r2][c2] = d; prev[r2][c2] = [r, c]; }
+    }
+  }
+}
+// Low ground within FIRE_REACH squares of the cliff top.
+function fireZone(g) {
+  const z = grid(false);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (g[r][c] !== ".") continue;
+    for (let dr = -FIRE_REACH; dr <= FIRE_REACH && !z[r][c]; dr++) for (let dc = -FIRE_REACH; dc <= FIRE_REACH; dc++) {
+      const t = g[r + dr]?.[c + dc];
+      if (t === "^") { z[r][c] = true; break; }
+    }
+  }
+  return z;
+}
+function isCliff(g, r, c, r2, c2) {
+  const b = g[r2]?.[c2];
+  return g[r][c] === "^" && b !== undefined && b !== "^" && b !== "R";
+}
+
+function render(plan) {
+  const { g, ai, me } = plan.build();
+  const zone = fireZone(g);
+  let s = `<svg viewBox="0 0 ${N * PX} ${N * PX}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    s += `<rect x="${c * PX}" y="${r * PX}" width="${PX}" height="${PX}" fill="${COLORS[g[r][c]]}"/>`;
+    if (zone[r][c]) s += `<rect x="${c * PX}" y="${r * PX}" width="${PX}" height="${PX}" fill="rgba(255,60,40,.42)"/>`;
+  }
+  // Cliff edges, drawn on the high side.
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const x = c * PX, y = r * PX;
+    if (isCliff(g, r, c, r, c - 1)) s += `<rect x="${x}" y="${y}" width="3" height="${PX}" fill="#5b3a22"/>`;
+    if (isCliff(g, r, c, r, c + 1)) s += `<rect x="${x + PX - 3}" y="${y}" width="3" height="${PX}" fill="#5b3a22"/>`;
+    if (isCliff(g, r, c, r - 1, c)) s += `<rect x="${x}" y="${y}" width="${PX}" height="3" fill="#5b3a22"/>`;
+    if (isCliff(g, r, c, r + 1, c)) s += `<rect x="${x}" y="${y + PX - 3}" width="${PX}" height="3" fill="#5b3a22"/>`;
+  }
+  // The AI's way in from one start on each side, to the nearest defender.
+  let worst = 0, exposed = 0;
+  for (const start of [ai[0], ai[2]]) {
+    const res = shortestPath(g, start, me);
+    if (!res) continue;
+    worst = Math.max(worst, res.len);
+    let e = 0;
+    for (let i = 1; i < res.path.length; i++) { const [r, c] = res.path[i]; if (zone[r][c]) e += 1; }
+    exposed = Math.max(exposed, e);
+    const pts = res.path.map(([r, c]) => `${c * PX + PX / 2},${r * PX + PX / 2}`).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="#ff3b2f" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+  }
+  for (const [r, c] of ai) s += `<circle cx="${c * PX + PX / 2}" cy="${r * PX + PX / 2}" r="7" fill="#e5483a" stroke="#fff" stroke-width="1.5"/>`;
+  for (const [r, c] of me) s += `<circle cx="${c * PX + PX / 2}" cy="${r * PX + PX / 2}" r="7" fill="#3d8bff" stroke="#fff" stroke-width="1.5"/>`;
+  s += "</svg>";
+  let plateau = 0;
+  for (const row of g) for (const t of row) if (t === "^") plateau++;
+  const m = v => `${Math.round(v)} 格 ≈ ${Math.round(v * SQUARE_M)} 米`;
+  return `<div class="card">
+    <h2><span class="tag">${plan.tag}</span>${plan.name}</h2>
+    <p class="sub">${plan.sub}</p>
+    ${s}
+    <table>
+      <tr><td>AI 出生到我方城镇中心</td><td>${m(worst)}</td></tr>
+      <tr><td>其中在悬崖火力区下</td><td>${m(exposed)}</td></tr>
+      <tr><td>高地面积（占全图）</td><td>${Math.round(plateau / N / N * 100)}%</td></tr>
+    </table>
+    <ul>${plan.pros.map(p => `<li class="pro">${p}</li>`).join("")}${plan.cons.map(p => `<li class="con">${p}</li>`).join("")}</ul>
+  </div>`;
+}
+document.getElementById("cards").innerHTML = PLANS.map(render).join("");
+</script>
+</body>
+</html>
