@@ -29,22 +29,23 @@
 </head>
 <body>
 <header>
-  <h1>悬崖长谷 · 三个方案</h1>
-  <p>我方在中间高地，左右各一路 AI。外侧用深水挡住，AI 只能从一座陆桥进山谷，然后贴着悬崖走到坡道才能上来。红线是按地形算出来的 AI 最短路线。</p>
+  <h1>悬崖窄谷 · 三个方案（第二版）</h1>
+  <p>我家在高地上，四周是悬崖。崖下是一条 3 格宽的窄谷，没有水。AI 的地和窄谷之间隔着山脊，只能从谷口进来，再贴着悬崖走到坡道。红线是按地形算出来的 AI 最短路线。</p>
 </header>
 <div class="legend">
-  <span><i style="background:#c9a66b"></i>高地（我方）</span>
+  <span><i style="background:#5f8a4a"></i>高地（我家）</span>
   <span><i style="background:#5b3a22"></i>悬崖</span>
-  <span><i style="background:#f0d36a"></i>坡道</span>
-  <span><i style="background:#56704a"></i>山谷/低地</span>
-  <span><i style="background:rgba(230,80,60,.55)"></i>悬崖火力区（崖边 5 格内，约箭塔射程）</span>
-  <span><i style="background:#2f5d86"></i>深水</span>
+  <span><i style="background:#f0d36a"></i>坡道（口子）</span>
+  <span><i style="background:#b89a6a"></i>窄谷（3 格宽）</span>
+  <span><i style="background:rgba(255,60,40,.6)"></i>崖上射程覆盖</span>
+  <span><i style="background:#4a4a52"></i>山脊（走不过去）</span>
+  <span><i style="background:#7d8c6a"></i>AI 的地</span>
   <span><i style="background:#3d8bff;border-radius:50%"></i>我方</span>
   <span><i style="background:#e5483a;border-radius:50%"></i>AI</span>
 </div>
 <div class="grid" id="cards"></div>
 <div class="note">
-  实现说明：外墙用深水 + 陆桥，H 型和双桥已经验证过，不会跳镜头。内墙用高地悬崖，之前的 Fortress Hill 第一版用过低高地，后来为了码头改成了缓坡。悬崖要高到 AI 爬不上去，选定方案后先做一版进游戏实测。<br>
+  窄谷 3 格 ≈ 48 米，整条谷都在崖上箭塔射程内。山脊准备用低矮的山（不用高山，避免镜头跳）；悬崖要高到 AI 爬不上来，选定后先做一版进游戏实测。<br>
   一格 = 16 米，地图按 48×48 格（768 米，4 人图大小）画。
 </div>
 <script>
@@ -57,52 +58,54 @@ function box(g, r0, r1, c0, c1, t) { for (let r = r0; r <= r1; r++) for (let c =
 
 const PLANS = [
   {
-    tag: "A", name: "回廊", sub: "陆桥在山谷正中，坡道在两头。AI 进谷后往上或往下各走半张图。",
+    tag: "A", name: "单口长谷", sub: "谷口在最上头，坡道在最下头，每边 1 个，全图 2 个口子。AI 要沿悬崖走完整条谷。",
     build() {
-      const g = grid(".");
-      box(g, 0, N - 1, 15, 23, "^");            // plateau, left half
-      box(g, 0, N - 1, 8, 9, "~");              // outer water wall
-      box(g, 22, 25, 8, 9, ".");                // land bridge
-      box(g, 3, 6, 15, 16, "R"); box(g, 41, 44, 15, 16, "R");
+      const g = grid("E");
+      box(g, 0, N - 1, 10, 11, "M");            // ridge between enemy land and the valley
+      box(g, 0, 3, 10, 11, "E");                // the valley's only way in
+      box(g, 0, N - 1, 12, 14, ".");            // valley, 3 squares wide
+      box(g, 0, N - 1, 15, 23, "^");            // our plateau
+      box(g, 41, 44, 15, 16, "R");
       mirror(g);
-      return { g, ai: [[12, 3], [35, 3], [12, 44], [35, 44]], me: [[24, 20], [24, 27]] };
+      return { g, ai: [[12, 4], [34, 4], [12, 43], [34, 43]], me: [[24, 19], [24, 28]] };
     },
-    pros: ["两个坡道离得远，AI 会分兵，单路压力小", "我方在中间，两头支援距离一样"],
-    cons: ["两个坡道相距 38 格，一人要守两头，跑来跑去"],
+    pros: ["最好守：一边只盯一个坡道", "整条谷都在崖上射程内，走 45 格挨 45 格的打"],
+    cons: ["只有一个口子，AI 堆兵冲坡道时压力集中"],
   },
   {
-    tag: "B", name: "长谷", sub: "陆桥在山谷最上头，两个坡道都在最下头。AI 要贴着悬崖走完整条谷。",
+    tag: "B", name: "双口长谷", sub: "谷口在最上头，坡道在中间和最下头，每边 2 个。AI 走到一半就能上来一部分。",
     build() {
-      const g = grid(".");
+      const g = grid("E");
+      box(g, 0, N - 1, 10, 11, "M");
+      box(g, 0, 3, 10, 11, "E");
+      box(g, 0, N - 1, 12, 14, ".");
       box(g, 0, N - 1, 15, 23, "^");
-      box(g, 0, N - 1, 8, 9, "~");
-      box(g, 2, 5, 8, 9, ".");
-      box(g, 32, 35, 15, 16, "R"); box(g, 41, 44, 15, 16, "R");
+      box(g, 22, 25, 15, 16, "R"); box(g, 41, 44, 15, 16, "R");
       mirror(g);
-      return { g, ai: [[10, 3], [34, 3], [10, 44], [34, 44]], me: [[38, 21], [38, 26]] };
+      return { g, ai: [[12, 4], [34, 4], [12, 43], [34, 43]], me: [[24, 19], [24, 28]] };
     },
-    pros: ["整条山谷都在火力区，敌军全程挨打", "两个坡道挨着，一个人好守", "炮塔可以沿崖边排一长条"],
-    cons: ["上半块高地离坡道远，基本只用来摆防御"],
+    pros: ["两个口子分开，AI 会分兵", "我方可以先放中间口，再决定守哪个"],
+    cons: ["中间口太近，一半的兵少挨一半的打"],
   },
   {
-    tag: "C", name: "折返", sub: "外谷往上走，绕过水舌头再沿内谷往下走到坡道。路最长，两段都在射程里。",
+    tag: "C", name: "环谷", sub: "高地在正中，一圈窄谷绕着它，被两块山堵成两半。AI 从两个对角进谷，要绕半圈才到坡道，全图 2 个口子。",
     build() {
-      const g = grid(".");
-      box(g, 0, N - 1, 18, 23, "^");
-      box(g, 0, N - 1, 6, 7, "~");              // outer wall
-      box(g, 40, 43, 6, 7, ".");                // bridge at the bottom
-      box(g, 8, N - 1, 12, 13, "~");            // water tongue between the two channels
-      box(g, 26, 29, 18, 19, "R"); box(g, 40, 43, 18, 19, "R");
-      mirror(g);
-      return { g, ai: [[12, 2], [36, 2], [12, 45], [36, 45]], me: [[34, 21], [34, 26]] };
+      const g = grid("E");
+      box(g, 7, 40, 7, 40, "M");                // ring of ridge
+      box(g, 9, 38, 9, 38, ".");                // ring valley, 3 squares wide
+      box(g, 12, 35, 12, 35, "^");              // plateau
+      box(g, 7, 8, 9, 12, "E"); box(g, 39, 40, 35, 38, "E");       // ways into the valley
+      box(g, 13, 14, 9, 11, "M"); box(g, 33, 34, 36, 38, "M");     // plugs, so each half is walked the long way
+      box(g, 29, 32, 34, 35, "R"); box(g, 15, 18, 12, 13, "R");    // ramps at the far end of each half
+      return { g, ai: [[3, 3], [3, 24], [44, 44], [44, 23]], me: [[20, 24], [28, 24]] };
     },
-    pros: ["行军最长，约是 B 的两倍", "外谷离崖边 6 格以上，箭塔够不着，只有炮能打到"],
-    cons: ["高地最窄（12 格），造城空间小", "地形复杂，地图生成风险最高"],
+    pros: ["AI 进谷后要拐弯绕半圈，两条边都在射程里", "高地是方的，造城最舒服"],
+    cons: ["AI 在谷外绕圈时离高地近，投石车可能隔谷打进来", "两个口子在对角，两人各守一个"],
   },
 ];
 
-const COLORS = { ".": "#56704a", "^": "#c9a66b", "R": "#f0d36a", "~": "#2f5d86" };
-const isWater = t => t === "~";
+const COLORS = { ".": "#b89a6a", "^": "#5f8a4a", "R": "#f0d36a", "M": "#4a4a52", "E": "#7d8c6a" };
+const isWater = t => t === "M";
 const height = t => (t === "^" ? 1 : 0);
 
 // Units may step between squares of the same height, or onto and off a ramp. Diagonals need both sides open.
@@ -135,7 +138,7 @@ function shortestPath(g, from, goals) {
 function fireZone(g) {
   const z = grid(false);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    if (g[r][c] !== ".") continue;
+    if (g[r][c] !== ".") continue;  // only the valley floor counts
     for (let dr = -FIRE_REACH; dr <= FIRE_REACH && !z[r][c]; dr++) for (let dc = -FIRE_REACH; dc <= FIRE_REACH; dc++) {
       const t = g[r + dr]?.[c + dc];
       if (t === "^") { z[r][c] = true; break; }
