@@ -18,7 +18,8 @@
 local METERS_PER_SQUARE = 16
 -- Plains left round the ring, as a share of the map.
 local PLAINS_SHARE = 0.17
-local RING_WIDTH = 4
+-- Two squares, about 32 m: at four the middle of the ring was out of reach of a keep on the plateau.
+local RING_WIDTH = 2
 -- Ramps are this many squares across; each takes the cliff's edge square and the one in front of it.
 local RAMP_WIDTH = 4
 -- How far the ramp up to the plateau stops short of the plateau's reach across the ring.
