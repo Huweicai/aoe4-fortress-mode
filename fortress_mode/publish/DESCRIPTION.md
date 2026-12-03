@@ -33,7 +33,7 @@
 - 步兵是武士、长矛兵和弓箭手，随 AI 的时代升级。
 - 攻城器械不占步兵名额：冲车和手推炮一波比一波多：首波 1 车 + 2 炮，后期最多 9 车 + 19 炮。
 - 每第 5 波是**精英波**：骑士、武士、手炮兵、弩手，全是四本满级兵，不管 AI 在几本。
-- 上一波活下来的兵会和新一波一起再冲一次。残兵太多时，新一波会相应减少，场上不会无限堆兵。
+- 上一波活下来的兵会和新一波一起再冲一次。场上的步兵和攻城器械各自最多是一波的两倍（默认 200 个步兵、56 辆攻城器械），超出就少刷，不会无限堆兵。
 - 攻破一家 AI 的主城镇中心，它就再也派不出增援。
 - 每波出发时，小地图上会标出它的进攻目标。
 
@@ -85,7 +85,7 @@ This is a **game mode**: pick "Fortress Mode" in a custom lobby. Every standard 
 - Infantry are men-at-arms, spearmen and archers, upgraded with the AI's age.
 - Siege comes on top of the infantry: more rams and bombards every wave: 1 ram and 2 bombards in the first, up to 9 rams and 19 bombards later on.
 - Every 5th wave is an **elite wave**: knights, men-at-arms, handcannoneers and crossbowmen, all Age IV, whatever the AI's age.
-- Survivors of earlier waves charge again together with the new one. When too many survive, the next wave is smaller, so units never pile up without limit.
+- Survivors of earlier waves charge again together with the new one. Infantry and siege on the field are each capped at twice a wave (200 infantry and 56 siege by default); beyond that the next wave is smaller, so units never pile up without limit.
 - Destroy an AI's main town center and it can send no more waves.
 - As each wave sets out, its target is marked on the minimap.
 

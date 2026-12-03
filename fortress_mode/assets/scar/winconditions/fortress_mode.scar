@@ -60,7 +60,8 @@ local AI_VILLAGER_CHECK_INTERVAL = 5
 -- One AI per pass, so that a pass never has to find targets for every AI in the same simulation tick.
 local WAVE_ORDER_INTERVAL = 5
 -- Survivors of earlier waves, of any AI, up to this share of a wave cost nothing; beyond it each one replaces a new unit.
-local WAVE_SURVIVOR_ALLOWANCE = 0.2
+-- So at most twice a wave is ever on the field, infantry and siege each: 200 infantry and 56 siege by default.
+local WAVE_SURVIVOR_ALLOWANCE = 1
 -- A group that moved less than this since its last check, and is not yet at its target, is stuck: standing under a
 -- cliff below a building it cannot reach, say. It is sent marching again. Progress is how far it moved, not how
 -- much nearer it got, as the way up to a plateau can lead away from the target for minutes.
@@ -535,8 +536,10 @@ end
 -- Waves spawned so far, across all AIs.
 local _wave_number = 0
 
-local function BuildSiegeUnits(player_id)
+-- At most `room` siege, besides the lobby cap on one wave; all of it when room is not given.
+local function BuildSiegeUnits(player_id, room)
 	local units = { }
+	local cap = math.max(0, math.min(_settings.wave_siege, room or _settings.wave_siege))
 	local rams = math.min(WAVE_RAM_COUNT + _wave_number, WAVE_RAM_MAX)
 	local bombards = math.min(WAVE_BOMBARD_COUNT + _wave_number, WAVE_BOMBARD_MAX)
 	local ram = ResolveSquad({ "scar_ram" }, player_id)
@@ -549,9 +552,9 @@ local function BuildSiegeUnits(player_id)
 	end
 	-- The lobby cap trims both kinds in proportion.
 	local total = rams + bombards
-	if total > _settings.wave_siege then
-		bombards = math.floor(_settings.wave_siege * bombards / total + 0.5)
-		rams = _settings.wave_siege - bombards
+	if total > cap then
+		bombards = math.floor(cap * bombards / total + 0.5)
+		rams = cap - bombards
 	end
 	if bombard ~= nil then
 		AddSquads(units, bombard, bombards)
@@ -662,18 +665,18 @@ local function SpawnPositionsAround(center)
 	return positions
 end
 
--- Wave infantry alive or still queued, across all AIs. Siege is extra and not counted.
-local function CountWaveUnits()
+-- Wave infantry alive or still queued, across all AIs; wave siege instead when `siege` is true.
+local function CountWaveUnits(siege)
 	local total = 0
 	for _, forces in pairs(_wave_forces) do
 		for _, force in ipairs(forces) do
 			if not force.bonus then
-				total = total + SGroup_CountSpawned(force.army)
+				total = total + SGroup_CountSpawned(siege and force.siege or force.army)
 			end
 		end
 	end
 	for _, batch in ipairs(_spawn_queue) do
-		if batch.group ~= batch.force.siege and not batch.force.bonus then
+		if (batch.group == batch.force.siege) == (siege == true) and not batch.force.bonus then
 			total = total + #batch.units
 		end
 	end
@@ -819,7 +822,8 @@ local function SpawnWave()
 	end
 	local force = WaveForce(player, humans[World_GetRand(1, #humans)])
 	local positions = SpawnPositionsAround(Entity_GetPosition(town_center))
-	local siege_units = BuildSiegeUnits(player.id)
+	local siege_alive = CountWaveUnits(true)
+	local siege_units = BuildSiegeUnits(player.id, math.floor(_settings.wave_siege * (1 + WAVE_SURVIVOR_ALLOWANCE)) - siege_alive)
 	_wave_number = _wave_number + 1
 	local elite = _wave_number % WAVE_ELITE_EVERY == 0
 	local army_units
@@ -831,7 +835,7 @@ local function SpawnWave()
 	QueueSpawnBatches(force, force.siege, siege_units, positions, OrderSiege)
 	QueueSpawnBatches(force, force.army, army_units, positions, OrderArmy)
 	Guard("wave announce", AnnounceWave, player, Entity_GetPosition(town_center), elite and "精英部队来袭 · Elite wave incoming" or "敌军来袭 · Enemy wave incoming", force)
-	DebugLog(string.format("wave: player %d -> human %d at %s, siege=%d army=%d elite=%s, alive before=%d", player.index, force.target.index, FormatPos(positions[1]), #siege_units, #army_units, tostring(elite), alive))
+	DebugLog(string.format("wave: player %d -> human %d at %s, siege=%d army=%d elite=%s, alive before=%d infantry %d siege", player.index, force.target.index, FormatPos(positions[1]), #siege_units, #army_units, tostring(elite), alive, siege_alive))
 end
 
 -- Infantry only, in the AI's own age; the wave rotation and the siege growth are left alone.

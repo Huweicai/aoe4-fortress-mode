@@ -168,6 +168,10 @@ do
 	c = count(_T.BuildSiegeUnits(1))
 	check("cap off: no siege at all", c.scar_ram + c.scar_bombard == 0)
 	_T._settings.wave_siege = 28
+	c = count(_T.BuildSiegeUnits(1, 2))
+	check("only room for two more on the field: two", c.scar_ram + c.scar_bombard == 2)
+	c = count(_T.BuildSiegeUnits(1, -5))
+	check("field already over its siege cap: none", c.scar_ram + c.scar_bombard == 0)
 end
 
 -- human monks: a multiplier, since a fixed health did not take in game
