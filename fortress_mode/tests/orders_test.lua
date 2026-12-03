@@ -7,9 +7,9 @@ function import() end
 function print() end
 
 local orders, now, group_at = { }, 0, { x = 0, z = 0 }
--- The target stands on a plateau 30 m up from x = 50 on.
+-- The target stands on a plateau 30 m up from x = 50 on; south of z = -500 the ground is a gentle hill instead.
 local building = { x = 100, z = 0 }
-function World_GetHeightAt(x) return x >= 50 and 48 or 18 end
+function World_GetHeightAt(x, z) if z < -500 then return x >= 50 and 26 or 18 end return x >= 50 and 48 or 18 end
 function World_GetGameTime() return now end
 function World_DistancePointToPoint(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) end
 function SGroup_CountSpawned() return 10 end
@@ -39,6 +39,12 @@ check("fighting at the target, standing still: left alone", pass(60, 10) == nil 
 force.last_orders, force.nearest = { }, { }
 pass(-100, 0)
 check("pulled far back by the AI: marching again", pass(-400, 0) == "move")
+
+-- A building 8 m up a gentle hill, 100 m off: the group is at it, fighting, and must not be sent marching.
+building = { x = 100, z = -600 }
+force.last_orders, force.nearest, force.last_positions, force.marching = { }, { }, { }, { }
+pass(0, -600)
+check("8 m up a hill 100 m off: fighting there, left alone", pass(0, -600) == nil and pass(0, -600) == nil)
 
 if failed > 0 then error(failed .. " failed") end
 io.write("ALL OK\n")

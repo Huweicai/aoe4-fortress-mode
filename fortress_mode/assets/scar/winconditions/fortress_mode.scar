@@ -68,10 +68,13 @@ local WAVE_MIN_PROGRESS = 5
 -- The AI pulls wave squads back once they near the enemy: a group this much further off than it has been since its
 -- last order is being pulled back, and is sent again too.
 local WAVE_RETREAT_DISTANCE = 150
--- Sieging walls keeps a group this far from the building behind them; it counts as at its target only on the same
--- level, as a group under a cliff can be this close and still a long way round from it.
+-- Sieging walls keeps a group this far from the building behind them. It counts as at its target only if the
+-- ground between them is no steeper than a hillside: a group under a cliff can be this close and still a long way
+-- round from it. So a rise of WAVE_SAME_LEVEL metres always counts as level, and more counts as level up to
+-- WAVE_LEVEL_SLOPE metres of rise per metre away: 8 m up a hill 100 m off is level, 30 m up a cliff 60 m off is not.
 local WAVE_ENGAGED_DISTANCE = 120
 local WAVE_SAME_LEVEL = 6
+local WAVE_LEVEL_SLOPE = 0.2
 -- A group the AI keeps pulling back is left alone for a while, so that it does not path again every pass for nothing.
 local WAVE_PULLBACK_TRIES = 3
 local WAVE_PULLBACK_PAUSE = 60
@@ -1061,8 +1064,8 @@ local function OrderIfNeeded(force, group, order)
 	local building_id = Entity_GetID(target)
 	local target_position = Entity_GetPosition(target)
 	local distance = World_DistancePointToPoint(position, target_position)
-	local at_target = distance <= WAVE_ENGAGED_DISTANCE
-		and math.abs(World_GetHeightAt(position.x, position.z) - World_GetHeightAt(target_position.x, target_position.z)) < WAVE_SAME_LEVEL
+	local rise = math.abs(World_GetHeightAt(position.x, position.z) - World_GetHeightAt(target_position.x, target_position.z))
+	local at_target = distance <= WAVE_ENGAGED_DISTANCE and rise < math.max(WAVE_SAME_LEVEL, WAVE_LEVEL_SLOPE * distance)
 	local last_position = force.last_positions[group]
 	local nearest = math.min(force.nearest[group] or distance, distance)
 	local stuck = last_position ~= nil and World_DistancePointToPoint(position, last_position) < WAVE_MIN_PROGRESS
