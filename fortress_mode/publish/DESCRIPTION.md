@@ -23,7 +23,9 @@
 | 攻城波次规模 | 100 人 | 关 / 30 ~ 300 |
 | 首波时间 | 10 分钟 | 1（测试）~ 20 分钟 |
 | 波次间隔 | 1 分钟 | 30 秒 ~ 15 分钟，最细 10 秒一档 |
+| 每波攻城器械上限 | 28（不限） | 不带 / 2 ~ 28（10 档） |
 | 存活胜利 | 60 分钟 | 关 / 5（测试）、20 ~ 120 分钟 |
+| 地形采集（做地图测试用） | 关 | 关 / 开 |
 
 ### 攻城波次怎么运作
 
@@ -33,10 +35,13 @@
 - 每第 5 波是**精英波**：骑士、武士、手炮兵、弩手，全是四本满级兵，不管 AI 在几本。
 - 上一波活下来的兵会和新一波一起再冲一次。残兵太多时，新一波会相应减少，场上不会无限堆兵。
 - 攻破一家 AI 的主城镇中心，它就再也派不出增援。
+- 每波出发时，小地图上会标出它的进攻目标。
 
 ### 其他
 
 - AI 村民上限 100，多出的人口用来造兵。
+- 玩家的僧侣血量 ×20、治疗速度 ×15。
+- 一方的建筑全部被摧毁就判定淘汰，剩下的兵一起消失；城墙和农田不算建筑。
 - 存活胜利：坚持到设定时间，真人一方获胜；征服、奇观、圣地等标准胜利方式照常有效。
 - 可以和 AI 类的 Tuning Pack 一起用。
 - 适合真人对 AI 的合作局，所有真人在同一队效果最好。
@@ -70,7 +75,9 @@ This is a **game mode**: pick "Fortress Mode" in a custom lobby. Every standard 
 | Attack wave size | 100 units | Off / 30 – 300 |
 | First wave | 10 min | 1 (test) – 20 min |
 | Wave interval | 1 min | 30 s – 15 min, down to 10 s steps |
+| Siege per wave | 28 (no cap) | None / 2 – 28 (10 steps) |
 | Survival victory | 60 min | Off / 5 (test), 20 – 120 min |
+| Terrain survey (for testing maps) | Off | Off / On |
 
 ### How the waves work
 
@@ -80,10 +87,13 @@ This is a **game mode**: pick "Fortress Mode" in a custom lobby. Every standard 
 - Every 5th wave is an **elite wave**: knights, men-at-arms, handcannoneers and crossbowmen, all Age IV, whatever the AI's age.
 - Survivors of earlier waves charge again together with the new one. When too many survive, the next wave is smaller, so units never pile up without limit.
 - Destroy an AI's main town center and it can send no more waves.
+- As each wave sets out, its target is marked on the minimap.
 
 ### Also
 
 - AI villagers are capped at 100, so the rest of their population goes into the army.
+- Human monks have ×20 health and heal ×15 as fast.
+- A player whose buildings are all destroyed is defeated, and any units left go with them; walls and fields do not count as buildings.
 - Survival victory: hold out until the set time and the human side wins; conquest, wonder, sacred sites and the other standard victories still apply.
 - Works together with AI tuning packs.
 - Made for humans-versus-AI co-op; it plays best with all humans on one team.
