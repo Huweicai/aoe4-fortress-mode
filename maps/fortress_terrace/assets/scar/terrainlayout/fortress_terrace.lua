@@ -23,6 +23,10 @@ local PLATEAU_SHARE = 0.5
 local RING_WIDTH = 2
 -- Ramps are this many squares across; each takes the cliff's edge square and the one in front of it.
 local RAMP_WIDTH = 4
+-- The ramp up to the plateau climbs about 30 m, against about 13 m for the one onto the ring, so it runs this many
+-- squares deep: the ring square in front of the cliff and the rest cut into the plateau. Two squares deep, as at
+-- first, made a slope steeper than units would path over: waves stood under the cliff instead.
+local RAMP_HIGH_DEPTH = 4
 -- How far the ramp up to the plateau stops short of the plateau's reach across the ring.
 local RAMP_SETBACK = 1
 -- The plateau's reach across the ring is this many squares wide.
@@ -88,9 +92,9 @@ Box(ring_last, ring_last + 1, ring_last - RAMP_WIDTH + 1, ring_last, ramp_low)
 -- Ramps up to the plateau, at the far end of each half: on the right just above the reach there, on the left just
 -- below the reach there.
 local right_ramp_last = top_last - REACH_WIDTH - RAMP_SETBACK
-Box(right_ramp_last - RAMP_WIDTH + 1, right_ramp_last, top_last, top_last + 1, ramp_high)
+Box(right_ramp_last - RAMP_WIDTH + 1, right_ramp_last, top_last - RAMP_HIGH_DEPTH + 2, top_last + 1, ramp_high)
 local left_ramp_first = top_first + REACH_WIDTH + 1 + RAMP_SETBACK
-Box(left_ramp_first, left_ramp_first + RAMP_WIDTH - 1, top_first - 1, top_first, ramp_high)
+Box(left_ramp_first, left_ramp_first + RAMP_WIDTH - 1, top_first - 1, top_first + RAMP_HIGH_DEPTH - 2, ramp_high)
 
 -- Starts take a player index from 0, as on the setup screen.
 local function PlaceStart(player, row, col)
@@ -100,7 +104,7 @@ end
 
 -- Defenders on the plateau, on the line from the left ramp to the right one, a few squares in from each.
 local middle = math.ceil(gridSize / 2)
-local inset = 4
+local inset = RAMP_HIGH_DEPTH + 3
 local first_row, first_col = left_ramp_first + 1, top_first + inset
 local last_row, last_col = right_ramp_last - 1, top_last - inset
 for index, player in ipairs(defenders) do
