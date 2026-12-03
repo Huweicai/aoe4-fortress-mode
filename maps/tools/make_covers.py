@@ -27,12 +27,11 @@ MAPS = {
     "fortress_twin_bridge": (3, "FORTRESS TWIN BRIDGE"),
     "fortress_hill": (5, "FORTRESS HILL"),
     "fortress_pass": (2, "FORTRESS PASS"),
-    "fortress_terrace": (1, "FORTRESS TERRACE"),
-    "terrain_lab": (1, "TERRAIN LAB"),
+    "fortress_terrace": (1, "FORTRESS TERRACE", "fit"),
+    "terrain_lab": (1, "TERRAIN LAB", "fit"),
 }
-# The art knows one kind of raised ground, drawn for ",", and one kind of hill, for "h".
-ART_GLYPHS = str.maketrans({"g": ",", ";": ",", "^": ",", "m": ",", "A": ",", "n": "h", "M": "#", "X": "#",
-                            "v": ".", "u": "."})
+# The art draws "," as one kind of raised ground, "^" and "A" as terraces one and two levels up, "n" as a ramp.
+ART_GLYPHS = str.maketrans({"g": ",", ";": ",", "m": ",", "M": "#", "X": "#", "v": ".", "u": "."})
 # The Mod Hub thumbnail: 16:9, no larger than other authors have published without trouble.
 THUMBNAIL = (1600, 900)
 # The lobby icon, as large as the official ones.
@@ -50,11 +49,23 @@ def layout(map_name, library, seed):
     return [line.translate(ART_GLYPHS) for line in output.splitlines()[1:] if line]
 
 
-def cover(title, rows):
-    """The map in the game's own icon style, full bleed, with the title small in the bottom right corner."""
-    art = map_art.draw_map(rows, WIDTH)
-    top = (WIDTH - HEIGHT) // 2
-    canvas = art.crop((0, top, WIDTH, top + HEIGHT))
+def cover(title, rows, fit=False):
+    """The map in the game's own icon style, with the title small in the bottom right corner.
+
+    Full bleed crops the top and bottom of the square map; fit shows all of it, left of the title, on the same
+    cloth, for maps whose point is at their edges.
+    """
+    if fit:
+        canvas = map_art.draw_map(["." * len(rows)] * len(rows), WIDTH).crop((0, 0, WIDTH, HEIGHT))
+        art = map_art.draw_map(rows, HEIGHT)
+        # A soft edge, so the map melts into the cloth round it.
+        edge = Image.new("L", (HEIGHT, HEIGHT), 0)
+        ImageDraw.Draw(edge).rectangle([HEIGHT * 0.04, 0, HEIGHT * 0.96, HEIGHT], fill=255)
+        canvas.paste(art, ((WIDTH - HEIGHT) // 2 - 120, 0), edge.filter(ImageFilter.GaussianBlur(HEIGHT * 0.03)))
+    else:
+        art = map_art.draw_map(rows, WIDTH)
+        top = (WIDTH - HEIGHT) // 2
+        canvas = art.crop((0, top, WIDTH, top + HEIGHT))
     margin = 56
     font = art_title._fit(title, 80, WIDTH * 0.38)
     size, width = font.size, font.getlength(title)
@@ -70,13 +81,13 @@ def cover(title, rows):
 def main():
     library = sys.argv[1]
     chosen = sys.argv[2:] or list(MAPS)
-    for map_name, (seed, title) in MAPS.items():
+    for map_name, (seed, title, *how) in MAPS.items():
         if map_name not in chosen:
             continue
         rows = layout(map_name, library, seed)
         publish = ROOT / "maps" / map_name / "publish"
         publish.mkdir(exist_ok=True)
-        image = cover(title, rows)
+        image = cover(title, rows, fit="fit" in how)
         image.save(publish / "cover.png", optimize=True)
         image.resize(THUMBNAIL, Image.LANCZOS).save(publish / "mod.png", optimize=True)
         map_art.draw_map(rows, ICON).save(publish / "icon.png", optimize=True)

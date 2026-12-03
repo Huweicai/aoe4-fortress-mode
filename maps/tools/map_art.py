@@ -2,6 +2,7 @@
 
 The layout is the ASCII grid printed by maps/tests/preview.lua:
   . plains   h hills   T forest   # mountains   ~ s f water   , plateau   G gold   H sacred site
+  ^ terrace, one level up   A terrace, two levels up   n ramp between them; a hill touching ^ is a ramp too
   Player starts, stone and fish are left out, as on the official icons.
 """
 import math
@@ -236,6 +237,151 @@ def _plateau(image, rows, cell):
     image.paste(lighter, (0, 0), plateau_area.point(lambda v: v * 120 // 255))
 
 
+TERRACE_LEVELS = {"^": 1, "A": 2}
+TERRACE_TINTS = [(30, 46, 80), (50, 72, 116)]
+# Squares drawn on the ground round them, which take its level.
+TERRACE_FILLERS = "GSH0123456789"
+
+
+def _ramps(rows):
+    """Ramps up the terraces: n anywhere, and hills next to the first level."""
+    found = set()
+    for r, c in _cells(rows, "nh"):
+        neighbours = [rows[rr][cc] for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))
+                      if 0 <= rr < len(rows) and 0 <= cc < len(rows[rr])]
+        if rows[r][c] == "n" or "^" in neighbours:
+            found.add((r, c))
+    # The rest of a ramp's hills, down to the plains.
+    stack = list(found)
+    while stack:
+        r, c = stack.pop()
+        for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if (rr, cc) not in found and 0 <= rr < len(rows) and 0 <= cc < len(rows[rr]) and rows[rr][cc] in "nh":
+                found.add((rr, cc))
+                stack.append((rr, cc))
+    return found
+
+
+def _terrace_levels(rows, ramps):
+    levels = [[TERRACE_LEVELS.get(char, 0) for char in line] for line in rows]
+    for r, c in _cells(rows, TERRACE_FILLERS):
+        around = [levels[rr][cc] for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)
+                  if 0 <= rr < len(rows) and 0 <= cc < len(rows[rr]) and rows[rr][cc] not in TERRACE_FILLERS]
+        levels[r][c] = max(set(around), key=around.count) if around else 0
+    # A ramp counts as the lower of the two levels it joins: one below the highest ground it touches.
+    for group in _components(ramps):
+        around = [levels[rr][cc] for r, c in group for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))
+                  if 0 <= rr < len(levels) and 0 <= cc < len(levels[rr]) and (rr, cc) not in ramps]
+        for r, c in group:
+            levels[r][c] = max(max(around, default=1) - 1, 0)
+    return levels
+
+
+def _terraces(image, rows, cell, ramps):
+    """Stepped levels as on the official cliff maps: each one lighter, ringed in gold with hachures down its cliff."""
+    levels = _terrace_levels(rows, ramps)
+    top = max(max(line) for line in levels)
+    if top == 0:
+        return
+    size = image.size[0]
+    draw = ImageDraw.Draw(image, "RGBA")
+    line = max(2, int(cell * 0.07))
+    for level in range(1, top + 1):
+        mask = Image.new("L", (size, size), 0)
+        pen = ImageDraw.Draw(mask)
+        for r, row in enumerate(levels):
+            for c, value in enumerate(row):
+                if value >= level:
+                    pen.rectangle([c * cell - 1, r * cell - 1, (c + 1) * cell + 1, (r + 1) * cell + 1], fill=255)
+        # The cliff's shadow falls south, then the level itself, lighter the higher it is.
+        shadow = ImageChops.subtract(ImageChops.offset(mask, 0, int(cell * 0.3)), mask)
+        image.paste(Image.new("RGB", image.size, (4, 7, 14)), (0, 0), shadow.point(lambda v: v * 170 // 255))
+        tint = TERRACE_TINTS[min(level, len(TERRACE_TINTS)) - 1]
+        image.paste(Image.new("RGB", image.size, tint), (0, 0), mask)
+        _gold_layer(image, _outline(mask, max(3, int(cell * 0.14))))
+        # Hachures: short strokes down the cliff from every edge that drops to lower ground, not to a ramp.
+        for r, row in enumerate(levels):
+            for c, value in enumerate(row):
+                if value < level:
+                    continue
+                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    rr, cc = r + dr, c + dc
+                    if not (0 <= rr < len(levels) and 0 <= cc < len(levels[rr])) or levels[rr][cc] >= level or (rr, cc) in ramps:
+                        continue
+                    for k in range(2):
+                        t = (k + 0.5) / 2
+                        if dr:
+                            x, y = (c + t) * cell, (r + (1 if dr > 0 else 0)) * cell
+                        else:
+                            x, y = (c + (1 if dc > 0 else 0)) * cell, (r + t) * cell
+                        draw.line([(x, y), (x + dc * cell * 0.45, y + dr * cell * 0.45)], fill=GOLD + (200,), width=line)
+
+
+def _routes(image, rows, cell, ramps):
+    """The way up, dotted: from each ramp off the plains, along the first level to the nearest ramp to the second."""
+    levels = _terrace_levels(rows, ramps)
+    groups = _components(ramps)
+    low = [g for g in groups if all(levels[r][c] == 0 for r, c in g)]
+    high = {sq for g in groups if all(levels[r][c] == 1 for r, c in g) for sq in g}
+    draw = ImageDraw.Draw(image, "RGBA")
+    for group in low:
+        previous = {sq: None for sq in group}
+        queue = list(group)
+        end = None
+        while queue and end is None:
+            square = queue.pop(0)
+            r, c = square
+            for n in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if n in previous or not (0 <= n[0] < len(levels) and 0 <= n[1] < len(levels[n[0]])):
+                    continue
+                if n in high:
+                    previous[n], end = square, n
+                    break
+                if levels[n[0]][n[1]] == 1 and n not in ramps:
+                    previous[n] = square
+                    queue.append(n)
+        path = []
+        while end is not None:
+            path.append(((end[1] + 0.5) * cell, (end[0] + 0.5) * cell))
+            end = previous[end]
+        # Dots along the way, with a chevron every few pointing on.
+        for k in range(len(path) - 1, 0, -1):
+            (x0, y0), (x1, y1) = path[k], path[k - 1]
+            radius = cell * 0.14
+            draw.ellipse([x0 - radius, y0 - radius, x0 + radius, y0 + radius], fill=GOLD + (210,))
+            if k % 3 == 0:
+                dx, dy = (x1 - x0) / cell, (y1 - y0) / cell
+                tip = (x0 + dx * cell * 0.5, y0 + dy * cell * 0.5)
+                back = cell * 0.42
+                draw.line([(tip[0] - dx * back - dy * back, tip[1] - dy * back + dx * back), tip,
+                           (tip[0] - dx * back + dy * back, tip[1] - dy * back - dx * back)],
+                          fill=GOLD + (230,), width=max(2, int(cell * 0.12)), joint="curve")
+
+
+def _draw_ramps(image, ramps, cell):
+    """Ramps as flights of steps: gold rails up the slope and treads across it."""
+    draw = ImageDraw.Draw(image)
+    rail = max(3, int(cell * 0.09))
+    tread = max(2, int(cell * 0.06))
+    for group in _components(ramps):
+        r0, r1 = min(r for r, _ in group), max(r for r, _ in group) + 1
+        c0, c1 = min(c for _, c in group), max(c for _, c in group) + 1
+        x0, y0, x1, y1 = c0 * cell, r0 * cell, c1 * cell, r1 * cell
+        draw.rectangle([x0, y0, x1, y1], fill=NAVY_LIGHT)
+        # The slope climbs across the ramp's short side, so the treads run along its long side.
+        across_rows = (c1 - c0) >= (r1 - r0)
+        steps = 4
+        for k in range(1, steps):
+            if across_rows:
+                y = y0 + (y1 - y0) * k / steps
+                draw.line([(x0, y), (x1, y)], fill=GOLD_DARK, width=tread)
+            else:
+                x = x0 + (x1 - x0) * k / steps
+                draw.line([(x, y0), (x, y1)], fill=GOLD_DARK, width=tread)
+        for a, b in (((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))) if across_rows else (((x0, y0), (x1, y0)), ((x0, y1), (x1, y1))):
+            draw.line([a, b], fill=GOLD, width=rail)
+
+
 def _hills(image, rows, cell, rng):
     draw = ImageDraw.Draw(image)
     line = max(2, int(cell * 0.05))
@@ -328,7 +474,13 @@ def draw_map(rows, size, seed=7):
     cell = big / len(rows)
     bridges = _bridges(rows)
     image = _cloth(big, rng)
+    ramps = _ramps(rows)
+    # Ramps are drawn as steps, not as hills.
+    rows = ["".join("r" if (r, c) in ramps else char for c, char in enumerate(line)) for r, line in enumerate(rows)]
     _plateau(image, rows, cell)
+    _terraces(image, rows, cell, ramps)
+    _draw_ramps(image, ramps, cell)
+    _routes(image, rows, cell, ramps)
     _grass(image, rows, cell, rng, bridges)
     _water(image, rows, cell, rng, bridges)
     _draw_bridges(image, bridges, cell)
