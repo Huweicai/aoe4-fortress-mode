@@ -55,7 +55,7 @@
     <option value="63">1024 米（63 格）</option>
   </select></label>
   <label>我方平原宽 <input id="home" type="range" min="5" max="16" value="8"><b id="homev"></b></label>
-  <label>峡谷宽 <input id="canyon" type="range" min="2" max="8" value="4"><b id="canyonv"></b></label>
+  <label>峡谷宽 <input id="canyon" type="range" min="2" max="8" value="3"><b id="canyonv"></b></label>
   <label>S 弯幅度 <input id="bend" type="range" min="0" max="6" value="2"><b id="bendv"></b></label>
   <label>喇叭口长 <input id="flareLen" type="range" min="0" max="10" value="3"><b id="flareLenv"></b></label>
   <label>喇叭口宽 <input id="flareWidth" type="range" min="4" max="20" value="8"><b id="flareWidthv"></b></label>
@@ -70,7 +70,7 @@
  高地 ────────┐         ┌──────── 高地
               │  峡谷   │
               └─────────┘
-              ← 4 格 →
+              ← 3 格 →
 
 东西剖面（沿高地切一刀）：
 
@@ -82,10 +82,10 @@
       <li class="pro">高地一直伸到地图南北边，AI 绕不过去，不需要外围的山（山会跳镜头）。</li>
       <li class="pro">AI 的平原比我家宽，造城空间足。</li>
       <li class="con">参考图里峡谷比两边平原还低一层；要做的话两边平原改成 <code>tt_plateau_low</code>，峡谷口各加一道下坡，三层叠放已实测成立。先做两层版。</li>
-      <li class="pro">峡谷西口是喇叭口：AI 从 4 格窄口钻出来时，正对着我们在口外摆好的扇形阵地，两侧斜边还在高地射程内。</li>
+      <li class="pro">峡谷西口是喇叭口：AI 从 3 格窄口钻出来时，正对着我们在口外摆好的扇形阵地，两侧斜边还在高地射程内。</li>
       <li class="con">喇叭口越宽，我们的高地在西端被削得越多，坡道附近的高地会变窄。</li>
     </ul>
-    <p style="color:var(--dim);font-size:13px">一格 = 16 米。坡道爬升约 22 米，按手册做成 4 格深、4 格宽。</p>
+    <p style="color:var(--dim);font-size:13px">一格 = 16 米。坡道和盘山要塞上环道的坡一样：2 格深、4 格宽。</p>
   </div>
 </div>
 <script>

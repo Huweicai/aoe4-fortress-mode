@@ -1,6 +1,6 @@
 -- Fortress Canyon: the map is split down the middle. The team in slot 1 holds the west half: its plains, and two
 -- highlands that run from there to the middle line, one in the north and one in the south, out to the map's edges.
--- An S-shaped canyon four squares wide runs between them, from the middle line west to our plains, where it opens a
+-- An S-shaped canyon three squares wide runs between them, from the middle line west to our plains, where it opens a
 -- little like a horn. The other teams start on the open east half. The highlands end there in sheer cliffs and are
 -- climbed only from our side, so attackers must come through the canyon, under both cliffs, to reach us at all.
 -- Three sacred sites: one on our plains, one on theirs, and one in the middle of the canyon.
@@ -20,7 +20,7 @@ local METERS_PER_SQUARE = 16
 local HOME_SHARE = 0.17
 local HOME_MIN = 7
 -- The canyon is this many squares wide for most of its length.
-local CANYON_WIDTH = 4
+local CANYON_WIDTH = 3
 -- Over its last FLARE_LENGTH squares at the west end it opens evenly to FLARE_WIDTH where it meets our plains.
 local FLARE_LENGTH = 3
 local FLARE_WIDTH = 8

@@ -12,7 +12,7 @@
 |---|---|
 | 阵营 | 第一位玩家所在的队伍在西边，其他队伍在东边 |
 | 地形 | 两层：平原和高地，峡谷底和两边平原一样高，没有山也没有水 |
-| 峡谷 | 约 64 米宽，S 形，西端出口张开到约 128 米 |
+| 峡谷 | 约 48 米宽，S 形，西端出口张开到约 128 米 |
 | 高地 | 南北各一块，从西边平原各有一道坡上去；东端是绝壁，东边上不去 |
 | 资源 | 标准开局资源，每块高地上多一座金矿和石矿 |
 | 圣地 | 3 座：西边平原、东边平原、峡谷正中 |
@@ -35,7 +35,7 @@
 |---|---|
 | Sides | The first player's team starts in the west, everyone else in the east |
 | Ground | Two levels, plains and highland; the canyon floor is as low as the plains on either side. No mountains, no water |
-| The canyon | About 64 m wide and S-shaped, opening to about 128 m at its western end |
+| The canyon | About 48 m wide and S-shaped, opening to about 128 m at its western end |
 | Highlands | One in the north, one in the south, each with a ramp up from the western plains; sheer cliffs in the east |
 | Resources | The standard start, plus an extra gold and stone deposit on each highland |
 | Sacred sites | Three: on the western plains, on the eastern plains, and halfway along the canyon |

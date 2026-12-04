@@ -238,7 +238,9 @@ def _plateau(image, rows, cell):
 
 
 TERRACE_LEVELS = {"^": 1, "A": 2}
-TERRACE_TINTS = [(30, 46, 80), (50, 72, 116)]
+# Raised ground is land, so it keeps the cloth's own hue, only lighter the higher it is: on the official icons blue is
+# water, and a big blue terrace read as a sea.
+TERRACE_TINTS = [(31, 43, 70), (44, 58, 90)]
 # Squares drawn on the ground round them, which take its level.
 TERRACE_FILLERS = "GSH0123456789"
 
@@ -278,14 +280,19 @@ def _terrace_levels(rows, ramps):
 
 
 def _terraces(image, rows, cell, ramps):
-    """Stepped levels as on the official cliff maps: each one lighter, ringed in gold with hachures down its cliff."""
+    """Stepped levels as on the official cliff maps: each one lighter, with a smooth gold rim and hachures down its cliff."""
     levels = _terrace_levels(rows, ramps)
     top = max(max(line) for line in levels)
     if top == 0:
         return
     size = image.size[0]
     draw = ImageDraw.Draw(image, "RGBA")
-    line = max(2, int(cell * 0.07))
+    line = max(2, int(cell * 0.06))
+    # Where the cliff gives way to a ramp, no hachures.
+    ramp_mask = Image.new("L", (size, size), 0)
+    pen = ImageDraw.Draw(ramp_mask)
+    for r, c in ramps:
+        pen.rectangle([(c - 0.6) * cell, (r - 0.6) * cell, (c + 1.6) * cell, (r + 1.6) * cell], fill=255)
     for level in range(1, top + 1):
         mask = Image.new("L", (size, size), 0)
         pen = ImageDraw.Draw(mask)
@@ -293,28 +300,27 @@ def _terraces(image, rows, cell, ramps):
             for c, value in enumerate(row):
                 if value >= level:
                     pen.rectangle([c * cell - 1, r * cell - 1, (c + 1) * cell + 1, (r + 1) * cell + 1], fill=255)
-        # The cliff's shadow falls south, then the level itself, lighter the higher it is.
-        shadow = ImageChops.subtract(ImageChops.offset(mask, 0, int(cell * 0.3)), mask)
-        image.paste(Image.new("RGB", image.size, (4, 7, 14)), (0, 0), shadow.point(lambda v: v * 170 // 255))
+        # Round off the squares' corners, so the rim runs as a drawn line rather than a staircase.
+        soft = mask.filter(ImageFilter.GaussianBlur(cell * 0.55))
+        mask = soft.point(lambda v: 255 if v > 128 else 0)
+        # The cliff face: a dark band down from the rim, hatched across like the official icons' mountains, but not
+        # where a ramp climbs. Then the level itself, lighter the higher it is, and its gold rim.
+        face = ImageChops.subtract(mask.filter(ImageFilter.MaxFilter(int(cell * 0.9) | 1)), mask)
+        face = ImageChops.multiply(face, ImageChops.invert(ramp_mask))
+        image.paste(Image.new("RGB", image.size, (6, 10, 20)), (0, 0), face)
+        hatch = Image.new("L", (size, size), 0)
+        pen = ImageDraw.Draw(hatch)
+        step = cell * 0.2
+        for k in range(int(2 * size / step) + 2):
+            x = k * step - size
+            pen.line([(x, 0), (x + size, size)], fill=255, width=max(1, line // 2 + 1))
+        _gold_layer(image, ImageChops.multiply(face, hatch), colour=GOLD_DARK, alpha=230)
         tint = TERRACE_TINTS[min(level, len(TERRACE_TINTS)) - 1]
         image.paste(Image.new("RGB", image.size, tint), (0, 0), mask)
-        _gold_layer(image, _outline(mask, max(3, int(cell * 0.14))))
-        # Hachures: short strokes down the cliff from every edge that drops to lower ground, not to a ramp.
-        for r, row in enumerate(levels):
-            for c, value in enumerate(row):
-                if value < level:
-                    continue
-                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    rr, cc = r + dr, c + dc
-                    if not (0 <= rr < len(levels) and 0 <= cc < len(levels[rr])) or levels[rr][cc] >= level or (rr, cc) in ramps:
-                        continue
-                    for k in range(2):
-                        t = (k + 0.5) / 2
-                        if dr:
-                            x, y = (c + t) * cell, (r + (1 if dr > 0 else 0)) * cell
-                        else:
-                            x, y = (c + (1 if dc > 0 else 0)) * cell, (r + t) * cell
-                        draw.line([(x, y), (x + dc * cell * 0.45, y + dr * cell * 0.45)], fill=GOLD + (200,), width=line)
+        _gold_layer(image, _outline(mask, max(3, int(cell * 0.12))))
+        # A faint contour line just inside the rim, as on a survey map.
+        inner = mask.filter(ImageFilter.MinFilter(int(cell * 0.7) | 1))
+        _gold_layer(image, _outline(inner, max(2, int(cell * 0.05))), alpha=70)
 
 
 def _routes(image, rows, cell, ramps):
@@ -419,7 +425,7 @@ def _trees(image, rows, cell, rng, bridges):
     trees = []
     groves = list(_cells(rows, "T"))
     # The official icons scatter a few groves over open ground as well.
-    groves += [square for square in _cells(rows, ".") if not _near(square, bridges) and rng.random() < 0.012]
+    groves += [square for square in _cells(rows, ".^A") if not _near(square, bridges) and rng.random() < 0.012]
     for r, c in groves:
         for _ in range(rng.choice((2, 2, 3))):
             trees.append(((r + rng.uniform(0.3, 1.2)) * cell, (c + rng.uniform(-0.4, 1.4)) * cell, rng.random() < 0.5))
@@ -431,7 +437,7 @@ def _trees(image, rows, cell, rng, bridges):
 def _grass(image, rows, cell, rng, bridges):
     draw = ImageDraw.Draw(image, "RGBA")
     line = max(2, int(cell * 0.05))
-    for r, c in _cells(rows, ".,"):
+    for r, c in _cells(rows, ".,^A"):
         if (r, c) not in bridges and rng.random() < 0.035:
             x, y = (c + rng.random()) * cell, (r + rng.random()) * cell
             for dx, h in ((-0.16, 0.2), (0, 0.3), (0.16, 0.2)):
@@ -491,5 +497,6 @@ def draw_map(rows, size, seed=7):
     for r, c in _cells(rows, "G"):
         _gold(draw, (c + 0.5) * cell, (r + 0.6) * cell, cell * 2.2)
     for r, c in _cells(rows, "H"):
-        _shrine(draw, (c + 0.5) * cell, (r + 0.5) * cell, cell * 2.4)
+        # The torch and its rays reach three squares up: one near the top edge is drawn a little lower, so it is not cut off.
+        _shrine(draw, (c + 0.5) * cell, max((r + 0.5) * cell, cell * 3.2), cell * 2.4)
     return image.resize((size, size), Image.LANCZOS)

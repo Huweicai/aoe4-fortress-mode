@@ -18,7 +18,7 @@ terrace.LEVEL = {"tt_plains": 0, "tt_hills_low_rolling": 0.5, "tt_plateau_standa
 METERS = terrace.METERS
 SIZES = terrace.SIZES
 TEAMS = terrace.TEAMS
-CANYON_WIDTH = 4
+CANYON_WIDTH = 3
 START_CLEARANCE = 2
 # A piece of highland smaller than this is a stub the game may not raise cleanly.
 MIN_HIGHLAND_PIECE = 12

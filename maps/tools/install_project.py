@@ -81,7 +81,7 @@ TEXTS = {
         "两块高地夹着一条蜿蜒的窄峡谷，高地只能从一侧登上。 / Two highlands with a narrow, winding canyon between them, climbed only from one side.",
         "1 号位所在的队伍在西边，南北两块高地都归西边 / The team of the first player starts in the west, which holds both highlands",
         "高地东端是绝壁，东边只能穿过峡谷 / The highlands end in sheer cliffs in the east: from there the only way is the canyon",
-        "地图以中线为界。西边的平原连着南北两块高地，高地之间是一条约 64 米宽的 S 形峡谷，出口处略微张开。东边的大平原上只有峡谷一条路通往西边，全程都在两侧悬崖之下。两边平原和峡谷正中各有一座圣地。 / The map is split down the middle. The western plains lead up onto two highlands, north and south, with an S-shaped canyon about 64 m wide between them that opens a little at its western end. From the broad eastern plains the canyon is the only way west, and all of it runs below the cliffs on either side. There is a sacred site on each side's plains and one halfway along the canyon.",
+        "地图以中线为界。西边的平原连着南北两块高地，高地之间是一条约 48 米宽的 S 形峡谷，出口处略微张开。东边的大平原上只有峡谷一条路通往西边，全程都在两侧悬崖之下。两边平原和峡谷正中各有一座圣地。 / The map is split down the middle. The western plains lead up onto two highlands, north and south, with an S-shaped canyon about 48 m wide between them that opens a little at its western end. From the broad eastern plains the canyon is the only way west, and all of it runs below the cliffs on either side. There is a sacred site on each side's plains and one halfway along the canyon.",
     ),
     "terrain_lab": (
         "测试用地图：一格一种地形，用来测量悬崖、坡道、水和山在游戏里的真实样子。 / A test map: one kind of terrain per slot, to measure what cliffs, ramps, water and mountains really look like in the game.",
