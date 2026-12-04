@@ -25,6 +25,7 @@ TITLES = {
     "fortress_pass": "隘口要塞 · Fortress Pass",
     "fortress_twin_bridge": "双桥要塞 · Fortress Twin Bridge",
     "fortress_terrace": "盘山要塞 · Fortress Terrace",
+    "fortress_canyon": "峡谷要塞 · Fortress Canyon",
     "terrain_lab": "地形试验场 · Terrain Lab",
 }
 # Tags under the map in the lobby, from map_gen\map_gen_ui_characteristic, as the official maps use them.
@@ -35,6 +36,7 @@ CHARACTERISTICS = {
     "fortress_pass": ["choke_point", "limited_naval", "more_gold", "more_stone"],
     "fortress_twin_bridge": ["choke_point", "lanes", "limited_naval"],
     "fortress_terrace": ["choke_point", "limited_naval", "more_gold", "more_stone"],
+    "fortress_canyon": ["choke_point", "limited_naval", "more_gold", "more_stone"],
     "terrain_lab": ["limited_naval"],
 }
 PLAYSTYLE_TAGS = ["casual"]
@@ -70,6 +72,12 @@ TEXTS = {
         "1 号位所在的队伍出生在最高的台地上 / The team of the first player starts on the highest level",
         "环道被高台截成两半，每半只有一道坡通往高台 / The plateau cuts the ring terrace in two, each half with one ramp up",
         "平原上的一道坡通往环绕高台的环道，环道走过两条边才到另一道坡，坡上便是高台。整条环道都在高台悬崖之下。 / A ramp from the plains climbs onto the ring terrace round the plateau, and only after two sides of it does a second ramp lead on up. All the way, the ring runs below the plateau's cliffs.",
+    ),
+    "fortress_canyon": (
+        "两块高地夹着一条蜿蜒的窄峡谷，高地只能从一侧登上。 / Two highlands with a narrow, winding canyon between them, climbed only from one side.",
+        "1 号位所在的队伍在西边，南北两块高地都归西边 / The team of the first player starts in the west, which holds both highlands",
+        "高地东端是绝壁，东边只能穿过峡谷 / The highlands end in sheer cliffs in the east: from there the only way is the canyon",
+        "地图以中线为界。西边的平原连着南北两块高地，高地之间是一条约 64 米宽的 S 形峡谷，出口处略微张开。东边的大平原上只有峡谷一条路通往西边，全程都在两侧悬崖之下。 / The map is split down the middle. The western plains lead up onto two highlands, north and south, with an S-shaped canyon about 64 m wide between them that opens a little at its western end. From the broad eastern plains the canyon is the only way west, and all of it runs below the cliffs on either side.",
     ),
     "terrain_lab": (
         "测试用地图：一格一种地形，用来测量悬崖、坡道、水和山在游戏里的真实样子。 / A test map: one kind of terrain per slot, to measure what cliffs, ramps, water and mountains really look like in the game.",

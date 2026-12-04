@@ -28,6 +28,7 @@ MAPS = {
     "fortress_hill": (5, "FORTRESS HILL"),
     "fortress_pass": (2, "FORTRESS PASS"),
     "fortress_terrace": (1, "FORTRESS TERRACE", "fit"),
+    "fortress_canyon": (1, "FORTRESS CANYON", "fit"),
     "terrain_lab": (1, "TERRAIN LAB", "fit"),
 }
 # The art draws "," as one kind of raised ground, "^" and "A" as terraces one and two levels up, "n" as a ramp.

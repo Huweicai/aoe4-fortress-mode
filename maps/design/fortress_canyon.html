@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>峡谷要塞</title>
+<style>
+  :root { --bg:#14171c; --card:#1d2128; --ink:#e8e4d8; --dim:#9aa0a8; --gold:#d9b25f; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system, "PingFang SC", sans-serif; }
+  header { padding:24px 24px 8px; max-width:1000px; }
+  h1 { margin:0; font-size:22px; color:var(--gold); }
+  header p { margin:6px 0 0; color:var(--dim); }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; padding:8px 24px 0; color:var(--dim); font-size:13px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  .knobs { display:flex; flex-wrap:wrap; gap:18px; padding:12px 24px 0; font-size:13px; color:var(--dim); }
+  .knobs label { display:flex; align-items:center; gap:8px; }
+  .knobs b { color:var(--ink); font-variant-numeric:tabular-nums; min-width:2.5em; }
+  .wrap { display:flex; flex-wrap:wrap; gap:18px; padding:18px 24px 32px; }
+  .card { background:var(--card); border-radius:10px; padding:16px; width:min(560px, 100%); box-sizing:border-box; }
+  .card h2 { margin:0 0 2px; font-size:17px; }
+  .card .sub { color:var(--dim); margin:0 0 10px; font-size:13px; }
+  svg { width:100%; height:auto; display:block; border-radius:6px; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  td { padding:3px 0; border-bottom:1px solid #2a2f38; }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  ul { margin:10px 0 0; padding-left:18px; font-size:13px; }
+  li.pro::marker { content:"＋ "; color:#7fc48a; }
+  li.con::marker { content:"－ "; color:#e07a6a; }
+  .side { width:min(380px, 100%); }
+  .side pre { margin:6px 0; font-size:12px; line-height:1.35; overflow-x:auto; color:#d8d2bd; }
+</style>
+</head>
+<body>
+<header>
+  <h1>峡谷要塞 · Fortress Canyon</h1>
+  <p>以地图中线为界，西半边是我们的（平原 + 南北高地），东半边是 AI 的。中间南北两块高地夹着一条 S 形峡谷，高地东端是绝壁，只有我家这边有坡上去。AI 要进攻只能钻峡谷，全程在两侧崖上射程内；想清高地上的塔，得先打进我家再从西边的坡爬上去。</p>
+</header>
+<div class="legend">
+  <span><i style="background:#5f8a4a"></i>高地</span>
+  <span><i style="background:#7d8f62"></i>我方平原</span>
+  <span><i style="background:#6f7d5c"></i>AI 平原</span>
+  <span><i style="background:#b89a6a"></i>峡谷</span>
+  <span><i style="background:#5b3a22"></i>悬崖</span>
+  <span><i style="background:#f0d36a"></i>坡道</span>
+  <span><i style="background:rgba(255,60,40,.6)"></i>崖上射程覆盖</span>
+  <span><i style="background:#3d8bff;border-radius:50%"></i>我方</span>
+  <span><i style="background:#e5483a;border-radius:50%"></i>AI</span>
+  <span><i style="background:#ff3b2f"></i>AI 进攻我方城镇中心</span>
+  <span><i style="background:#ffa53b"></i>AI 上高地</span>
+</div>
+<div class="knobs">
+  <label>地图 <select id="size">
+    <option value="31">512 米（31 格）</option>
+    <option value="47" selected>768 米（47 格）</option>
+    <option value="63">1024 米（63 格）</option>
+  </select></label>
+  <label>我方平原宽 <input id="home" type="range" min="5" max="16" value="8"><b id="homev"></b></label>
+  <label>峡谷宽 <input id="canyon" type="range" min="2" max="8" value="4"><b id="canyonv"></b></label>
+  <label>S 弯幅度 <input id="bend" type="range" min="0" max="6" value="2"><b id="bendv"></b></label>
+  <label>喇叭口长 <input id="flareLen" type="range" min="0" max="10" value="3"><b id="flareLenv"></b></label>
+  <label>喇叭口宽 <input id="flareWidth" type="range" min="4" max="20" value="8"><b id="flareWidthv"></b></label>
+</div>
+<div class="wrap">
+  <div class="card" id="card"></div>
+  <div class="card side">
+    <h2>说明</h2>
+    <pre>
+南北剖面（从上往下切一刀）：
+
+ 高地 ────────┐         ┌──────── 高地
+              │  峡谷   │
+              └─────────┘
+              ← 4 格 →
+
+东西剖面（沿高地切一刀）：
+
+ 我家 ╱坡道 ──── 高地 ────┐
+ ────┘                     │绝壁
+                           └──── AI</pre>
+    <ul>
+      <li class="pro">两层地形就够：平原 + <code>tt_plateau_high</code>，峡谷底和两边平原一样高。最简单、最稳。</li>
+      <li class="pro">高地一直伸到地图南北边，AI 绕不过去，不需要外围的山（山会跳镜头）。</li>
+      <li class="pro">AI 的平原比我家宽，造城空间足。</li>
+      <li class="con">参考图里峡谷比两边平原还低一层；要做的话两边平原改成 <code>tt_plateau_low</code>，峡谷口各加一道下坡，三层叠放已实测成立。先做两层版。</li>
+      <li class="pro">峡谷西口是喇叭口：AI 从 4 格窄口钻出来时，正对着我们在口外摆好的扇形阵地，两侧斜边还在高地射程内。</li>
+      <li class="con">喇叭口越宽，我们的高地在西端被削得越多，坡道附近的高地会变窄。</li>
+    </ul>
+    <p style="color:var(--dim);font-size:13px">一格 = 16 米。坡道爬升约 22 米，按手册做成 4 格深、4 格宽。</p>
+  </div>
+</div>
+<script>
+const PX = 10, SQUARE_M = 16, FIRE_REACH = 5;
+const RAMP_WIDTH = 4, RAMP_DEPTH = 4;
+// Terrain codes: home plains, AI plains, canyon floor (all one level), highland, ramp halfway.
+const LEVEL = { H: 0, A: 0, C: 0, P: 1, R: 0.5 };
+const COLORS = { H: "#7d8f62", A: "#6f7d5c", C: "#b89a6a", P: "#5f8a4a", R: "#f0d36a" };
+
+let N = 47;
+function grid(fill) { return Array.from({ length: N }, () => Array(N).fill(fill)); }
+
+function build(home, canyon, bend, flareLen, flareWidth) {
+  const g = grid("A");
+  const east = Math.floor(N / 2);   // the highland ends on the middle line: the west half is ours, the east the AI's
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (c < home) g[r][c] = "H";
+    else if (c < east) g[r][c] = "P";
+  }
+  // The canyon: an S through the highland, one full wave from west to east, `canyon` squares wide. Over its last
+  // flareLen squares at the west end it opens like a horn, to flareWidth where it meets our plains.
+  const top = [], bottom = [];
+  // The S bends only along the narrow part, so the horn opens straight and evenly on both sides.
+  // Each column moves at most one square off the last, so neighbouring columns always overlap and stay walkable.
+  const narrow = home + flareLen;
+  let last = N / 2;
+  for (let c = home; c < east; c++) {
+    const t = Math.max(0, c - narrow) / Math.max(1, east - narrow - 1);
+    const want = N / 2 - bend * Math.sin(t * 2 * Math.PI);
+    const centre = last + Math.max(-1, Math.min(1, want - last));
+    last = centre;
+    const into = c - home;   // squares in from the mouth
+    const width = into < flareLen ? canyon + (flareWidth - canyon) * (1 - into / flareLen) : canyon;
+    top[c] = Math.round(centre - width / 2);
+    bottom[c] = top[c] + Math.round(width) - 1;
+    for (let r = top[c]; r <= bottom[c]; r++) g[r][c] = "C";
+  }
+  // Ramps up from our plains onto each highland, near its western end, halfway between canyon and map edge.
+  const ramps = [];
+  const northRow = Math.round((top[home] - RAMP_WIDTH) / 2);
+  const southRow = N - 1 - northRow - (RAMP_WIDTH - 1);
+  for (const r0 of [northRow, southRow]) {
+    for (let r = r0; r < r0 + RAMP_WIDTH; r++) for (let c = home - 1; c < home - 1 + RAMP_DEPTH; c++) g[r][c] = "R";
+    ramps.push(r0);
+  }
+  const midRow = Math.floor(N / 2);
+  const me = [[midRow, Math.max(2, Math.floor(home / 2) - 1)]];
+  const aiCol = Math.round((east + N) / 2);
+  const ai = [[Math.round(N * 0.2), aiCol], [midRow, aiCol + 2], [Math.round(N * 0.8), aiCol]];
+  // A tower spot on each highland, above the middle of the canyon.
+  const cm = Math.round((home + east) / 2);
+  const towers = [[top[cm] - 3, cm], [bottom[cm] + 3, cm]];
+  return { g, me, ai, towers, east };
+}
+
+function canStep(g, r, c, r2, c2) { return Math.abs(LEVEL[g[r][c]] - LEVEL[g[r2][c2]]) <= 0.5; }
+function shortestPath(g, from, goals) {
+  const dist = grid(Infinity), prev = grid(null), done = grid(false);
+  dist[from[0]][from[1]] = 0;
+  const isGoal = (r, c) => goals.some(([gr, gc]) => gr === r && gc === c);
+  for (;;) {
+    let best = null;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
+      if (!done[r][c] && dist[r][c] < Infinity && (!best || dist[r][c] < dist[best[0]][best[1]])) best = [r, c];
+    if (!best) return null;
+    const [r, c] = best; done[r][c] = true;
+    if (isGoal(r, c)) { const path = []; for (let p = best; p; p = prev[p[0]][p[1]]) path.unshift(p); return { path, len: dist[r][c] }; }
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const r2 = r + dr, c2 = c + dc;
+      if ((!dr && !dc) || r2 < 0 || c2 < 0 || r2 >= N || c2 >= N || !canStep(g, r, c, r2, c2)) continue;
+      if (dr && dc && !(canStep(g, r, c, r + dr, c) && canStep(g, r, c, r, c + dc))) continue;
+      const d = dist[r][c] + (dr && dc ? Math.SQRT2 : 1);
+      if (d < dist[r2][c2]) { dist[r2][c2] = d; prev[r2][c2] = [r, c]; }
+    }
+  }
+}
+// Low ground within FIRE_REACH squares of the highland.
+function fireZone(g) {
+  const z = grid(false);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (g[r][c] === "P") continue;
+    for (let dr = -FIRE_REACH; dr <= FIRE_REACH && !z[r][c]; dr++) for (let dc = -FIRE_REACH; dc <= FIRE_REACH; dc++)
+      if (g[r + dr]?.[c + dc] === "P") { z[r][c] = true; break; }
+  }
+  return z;
+}
+const isCliff = (g, r, c, r2, c2) => g[r2]?.[c2] !== undefined && LEVEL[g[r][c]] - LEVEL[g[r2][c2]] >= 1;
+const line = (path, color) => `<polyline points="${path.map(([r, c]) => `${c * PX + PX / 2},${r * PX + PX / 2}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+const dot = ([r, c], fill, shape) => shape === "tower"
+  ? `<rect x="${c * PX + 1}" y="${r * PX + 1}" width="${PX - 2}" height="${PX - 2}" fill="${fill}" stroke="#fff" stroke-width="1.5" transform="rotate(45 ${c * PX + PX / 2} ${r * PX + PX / 2})"/>`
+  : `<circle cx="${c * PX + PX / 2}" cy="${r * PX + PX / 2}" r="7" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
+
+function render(home, canyon, bend, flareLen, flareWidth) {
+  const { g, me, ai, towers, east } = build(home, canyon, bend, flareLen, flareWidth);
+  const zone = fireZone(g);
+  let s = `<svg viewBox="0 0 ${N * PX} ${N * PX}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    s += `<rect x="${c * PX}" y="${r * PX}" width="${PX}" height="${PX}" fill="${COLORS[g[r][c]]}"/>`;
+    if (zone[r][c] && g[r][c] === "C") s += `<rect x="${c * PX}" y="${r * PX}" width="${PX}" height="${PX}" fill="rgba(255,60,40,.3)"/>`;
+  }
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const x = c * PX, y = r * PX;
+    if (isCliff(g, r, c, r, c - 1)) s += `<rect x="${x}" y="${y}" width="3" height="${PX}" fill="#5b3a22"/>`;
+    if (isCliff(g, r, c, r, c + 1)) s += `<rect x="${x + PX - 3}" y="${y}" width="3" height="${PX}" fill="#5b3a22"/>`;
+    if (isCliff(g, r, c, r - 1, c)) s += `<rect x="${x}" y="${y}" width="${PX}" height="3" fill="#5b3a22"/>`;
+    if (isCliff(g, r, c, r + 1, c)) s += `<rect x="${x}" y="${y + PX - 3}" width="${PX}" height="3" fill="#5b3a22"/>`;
+  }
+  // The AI's way to our town centre, and up to a tower on the highland, from the start in the middle.
+  const attack = shortestPath(g, ai[1], me);
+  const climb = shortestPath(g, ai[1], [towers[0]]);
+  if (climb) s += line(climb.path, "#ffa53b");
+  if (attack) s += line(attack.path, "#ff3b2f");
+  for (const p of towers) s += dot(p, "#3d8bff", "tower");
+  for (const p of ai) s += dot(p, "#e5483a");
+  for (const p of me) s += dot(p, "#3d8bff");
+  s += "</svg>";
+
+  const count = t => g.flat().filter(v => v === t).length;
+  const share = n => `${Math.round(n / N / N * 100)}%`;
+  const exposed = attack ? attack.path.slice(1).filter(([r, c]) => zone[r][c] && g[r][c] === "C").length : 0;
+  const m = v => `${Math.round(v)} 格 ≈ ${Math.round(v * SQUARE_M)} 米`;
+  const direct = Math.abs(ai[1][1] - me[0][1]);
+  return `
+    <h2>${$("size").selectedOptions[0].text}</h2>
+    <p class="sub">我方平原 ${home} 格宽 · 高地 ${east - home} 格 · AI 平原 ${N - east} 格宽 · 峡谷 ${canyon} 格（${canyon * SQUARE_M} 米）· 喇叭口 ${flareLen} 格长、口宽 ${flareWidth} 格</p>
+    ${s}
+    <table>
+      <tr><td>AI 平原</td><td>${share(count("A"))}</td></tr>
+      <tr><td>我方：平原 + 高地</td><td>${share(count("H"))} + ${share(count("P") + count("R"))}</td></tr>
+      <tr><td>AI 到我方城镇中心（红线）</td><td>${attack ? m(attack.len) : "走不通！"}</td></tr>
+      <tr><td>其中在峡谷里挨打</td><td>${m(exposed)}</td></tr>
+      <tr><td>AI 上高地的塔（橙线）</td><td>${climb ? `${m(climb.len)}，直线只有 ${m(direct)}` : "上不去"}</td></tr>
+    </table>`;
+}
+
+const $ = id => document.getElementById(id);
+function draw() {
+  N = +$("size").value;
+  const v = id => +$(id).value;
+  for (const id of ["home", "canyon", "bend", "flareLen", "flareWidth"]) $(id + "v").textContent = `${v(id)} 格`;
+  $("card").innerHTML = render(v("home"), v("canyon"), v("bend"), v("flareLen"), v("flareWidth"));
+}
+for (const id of ["size", "home", "canyon", "bend", "flareLen", "flareWidth"]) $(id).addEventListener("input", draw);
+draw();
+</script>
+</body>
+</html>
