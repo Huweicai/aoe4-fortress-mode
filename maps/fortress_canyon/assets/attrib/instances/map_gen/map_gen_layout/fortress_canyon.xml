@@ -78,7 +78,7 @@
 			</group>
 			<group name="holy_sites">
 				<template_reference name="score_map" value="map_gen\score_map\option\reference">
-					<instance_reference name="score_map" value="map_gen\score_map\score_map\basic_land_resource_placement" />
+					<instance_reference name="score_map" value="" />
 				</template_reference>
 			</group>
 			<group name="berries_small">

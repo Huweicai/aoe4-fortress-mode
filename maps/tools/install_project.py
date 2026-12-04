@@ -40,6 +40,10 @@ CHARACTERISTICS = {
     "terrain_lab": ["limited_naval"],
 }
 PLAYSTYLE_TAGS = ["casual"]
+# Maps whose layout script places its own sacred sites. The Basic template also places a set of its own, by map size,
+# on top of them: Fortress Canyon's three became six. An empty score map for the holy_sites group stops that, as the
+# template does for groups it leaves out, such as deep water fish.
+SCRIPTED_HOLY_SITES = {"fortress_canyon"}
 # Mod description, two lobby notes and the lobby description, each in Chinese then English, in the voice of the
 # official maps.
 TEXTS = {
@@ -147,6 +151,10 @@ def write_texts(project, name, guid):
 
     text = fill("characteristics", "characteristic", CHARACTERISTICS[name])
     text = fill("playstyle_tags", "playstyle_tags", PLAYSTYLE_TAGS)
+    if name in SCRIPTED_HOLY_SITES:
+        text, count = re.subn(r'(<group name="holy_sites">\s*<template_reference name="score_map" value="map_gen\\score_map\\option\\reference">\s*'
+                              r'<instance_reference name="score_map" value=")[^"]*(")', r"\1\2", text)
+        assert count == 1, "no holy_sites group in the layout"
     # The lobby icon: our own instead of the template's wrench. The editor burns ui\images into game textures.
     text = text.replace('value="map_gen_layout\\default_mod_icon"', f'value="map_gen_layout\\{name}_icon"')
     with open(layout, "w", encoding="utf-8", newline="") as target:
