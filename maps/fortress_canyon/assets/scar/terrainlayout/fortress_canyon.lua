@@ -3,6 +3,7 @@
 -- An S-shaped canyon four squares wide runs between them, from the middle line west to our plains, where it opens a
 -- little like a horn. The other teams start on the open east half. The highlands end there in sheer cliffs and are
 -- climbed only from our side, so attackers must come through the canyon, under both cliffs, to reach us at all.
+-- Three sacred sites: one on our plains, one on theirs, and one in the middle of the canyon.
 --
 --   our plains   north highland        |  their plains
 --   . . . . r^^^^^^^^^^^^^^^^^^^^^^^^^^|. . . . . . .   r : ramp up from our plains, one onto each highland
@@ -28,16 +29,21 @@ local FLARE_WIDTH = 8
 -- column moves at most one square off the last, so neighbouring columns always overlap and the floor stays walkable.
 local BEND = 2
 local BEND_SPAN = 5
--- Ramps are this many squares across. They climb about 22 m, so they run RAMP_DEPTH squares deep: one square of our
--- plains in front of the cliff and the rest cut into the highland. Anything over 15 m wants four.
+-- Ramps are this many squares across and RAMP_DEPTH deep: the highland's edge square and our plains square in front of
+-- it, as on Fortress Terrace's ramps onto its ring, which climb the same plateau.
 local RAMP_WIDTH = 4
-local RAMP_DEPTH = 4
--- Starts keep at least this many squares clear of the map's edge.
+local RAMP_DEPTH = 2
+-- Starts keep at least this many squares clear of the map's edge, sacred sites HOLY_EDGE: on the smallest map our
+-- plains are too crowded for a site three in from the edge to keep clear of three town centres.
 local EDGE = 3
+local HOLY_EDGE = 2
 
+-- The highland is the plateau of Fortress Terrace's ring. tt_plateau_high straight onto plains came out as one big
+-- heap of rock that nobody could stand on, in Terrain Lab and in the first game of this map alike: it only works
+-- stacked on another plateau.
 local plains = tt_plains
-local highland = tt_plateau_high
-local ramp = tt_hills_med_rolling
+local highland = tt_plateau_standard
+local ramp = tt_hills_low_rolling
 local start = tt_player_start_classic_plains
 
 terrainLayoutResult = {}
@@ -102,11 +108,21 @@ local south_ramp_first = gridSize + 1 - north_ramp_first - (RAMP_WIDTH - 1)
 for _, first in ipairs({ north_ramp_first, south_ramp_first }) do
 	Box(first, first + RAMP_WIDTH - 1, home_last, home_last + RAMP_DEPTH - 1, ramp)
 end
+local ramp_squares = { }
+for _, first in ipairs({ north_ramp_first, south_ramp_first }) do
+	for row = first, first + RAMP_WIDTH - 1 do
+		for col = home_last, home_last + RAMP_DEPTH - 1 do
+			table.insert(ramp_squares, { row, col })
+		end
+	end
+end
 
 -- Starts take a player index from 0, as on the setup screen.
+local starts = { }
 local function PlaceStart(player, row, col)
 	Set(row, col, start)
 	terrainLayoutResult[row][col].playerIndex = player - 1
+	table.insert(starts, { row, col })
 end
 
 -- Spreads players evenly down a column, from one edge margin to the other.
@@ -147,3 +163,32 @@ Set(north_row, deposit_col, tt_gold_large)
 Set(north_row + 3, deposit_col, tt_stone_large)
 Set(south_row, deposit_col, tt_gold_large)
 Set(south_row - 3, deposit_col, tt_stone_large)
+
+-- A sacred site on each side's plains, on the square in cols c0..c1 furthest from every start and ramp, so it sits in
+-- open ground away from the town centres; ties go to the first, scanning from the top, so the map stays the same.
+local function FarthestSquare(c0, c1)
+	local best, best_row, best_col = -1, nil, nil
+	for row = HOLY_EDGE, gridSize + 1 - HOLY_EDGE do
+		for col = c0, c1 do
+			local nearest = math.huge
+			for _, list in ipairs({ starts, ramp_squares }) do
+				for _, square in ipairs(list) do
+					nearest = math.min(nearest, math.max(math.abs(square[1] - row), math.abs(square[2] - col)))
+				end
+			end
+			if nearest > best then
+				best, best_row, best_col = nearest, row, col
+			end
+		end
+	end
+	return best_row, best_col
+end
+local west_row, west_col = FarthestSquare(HOLY_EDGE, home_last - 2)
+Set(west_row, west_col, tt_holy_site)
+-- On their side only the middle half of the plains, to keep it off the cliff and out of range from our highland.
+local quarter = math.floor((gridSize - east_first) / 4)
+local east_row, east_col = FarthestSquare(east_first + quarter, gridSize - quarter)
+Set(east_row, east_col, tt_holy_site)
+-- And one on the canyon floor halfway along, in the middle of its width.
+local canyon_middle = math.floor((highland_first + highland_last) / 2 + 0.5)
+Set(math.floor((canyon_top[canyon_middle] + canyon_bottom[canyon_middle]) / 2), canyon_middle, tt_holy_site)

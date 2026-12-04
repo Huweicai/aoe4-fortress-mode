@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 terrace.LAYOUT = HERE.parent / "fortress_canyon" / "assets" / "scar" / "terrainlayout" / "fortress_canyon.lua"
 if not terrace.LAYOUT.exists():
     terrace.LAYOUT = HERE.parent / "fortress_canyon" / "fortress_canyon.lua"
-terrace.LEVEL = {"tt_plains": 0, "tt_hills_med_rolling": 0.5, "tt_plateau_high": 1}
+terrace.LEVEL = {"tt_plains": 0, "tt_hills_low_rolling": 0.5, "tt_plateau_standard": 1}
 METERS = terrace.METERS
 SIZES = terrace.SIZES
 TEAMS = terrace.TEAMS
@@ -66,6 +66,13 @@ def check(library, size, teams):
         if t in ("tt_gold_large", "tt_stone_large") and any(
                 level.get((r + dr, c + dc)) != 1 for dr in (-1, 0, 1) for dc in (-1, 0, 1)):
             problems.append(f"{t} at {r},{c} is not inside a highland")
+    holy = [sq for sq, t in cells.items() if t == "tt_holy_site"]
+    sides = sorted("canyon" if sq in canyon else "west" if sq[1] < columns[0] else "east" for sq in holy)
+    if sides != ["canyon", "east", "west"]:
+        problems.append(f"sacred sites on {sides}, not one each on the west, the east and in the canyon")
+    for sq in holy:
+        if min(max(abs(sq[0] - s[0]), abs(sq[1] - s[1])) for s in starts.values()) < 5:
+            problems.append(f"sacred site at {sq} within 5 squares of a start")
     small = [len(g) for g in pieces(highland) if len(g) < MIN_HIGHLAND_PIECE]
     if small:
         problems.append(f"highland stubs of {small} squares")
