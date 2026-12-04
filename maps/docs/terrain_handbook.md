@@ -21,7 +21,7 @@
 | `AT` / `END` | 侦察兵、村民、冲车从每个 AI 出生点走向最近玩家的实际路线 |
 
 - 文件写在 `userdata:`，也就是 `Documents\My Games\Age of Empires IV\`，路径来自游戏 exe 里的字符串。写不进去时改写 `scarlog:`。
-- SCAR 的 `print` 在非开发模式下不进 `warnings.log`。
+- SCAR 的 `print` 只在开发者模式下进 `warnings.log`，普通启动时不进。
 
 ## 已知结论
 
