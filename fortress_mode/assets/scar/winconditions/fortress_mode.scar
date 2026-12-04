@@ -62,20 +62,14 @@ local WAVE_ORDER_INTERVAL = 5
 -- Survivors of earlier waves, of any AI, up to this share of a wave cost nothing; beyond it each one replaces a new unit.
 -- So at most twice a wave is ever on the field, infantry and siege each: 200 infantry and 56 siege by default.
 local WAVE_SURVIVOR_ALLOWANCE = 1
--- A group that moved less than this since its last check, and is not yet at its target, is stuck: standing under a
--- cliff below a building it cannot reach, say. It is sent marching again. Progress is how far it moved, not how
--- much nearer it got, as the way up to a plateau can lead away from the target for minutes.
-local WAVE_MIN_PROGRESS = 5
 -- The AI pulls wave squads back once they near the enemy: a group this much further off than it has been since its
--- last order is being pulled back, and is sent again too.
+-- last order is being pulled back, and is ordered forward again.
 local WAVE_RETREAT_DISTANCE = 150
--- Sieging walls keeps a group this far from the building behind them. It counts as at its target only if the
--- ground between them is no steeper than a hillside: a group under a cliff can be this close and still a long way
--- round from it. So a rise of WAVE_SAME_LEVEL metres always counts as level, and more counts as level up to
--- WAVE_LEVEL_SLOPE metres of rise per metre away: 8 m up a hill 100 m off is level, 30 m up a cliff 60 m off is not.
-local WAVE_ENGAGED_DISTANCE = 120
-local WAVE_SAME_LEVEL = 6
-local WAVE_LEVEL_SLOPE = 0.2
+-- A wave squad that has neither moved nor attacked for a while is idle: under a cliff below a building it cannot
+-- reach, on the bank of a river, at the back of a crowd at a wall. It gets a plain move to the target, as an attack
+-- move stops to fight whatever it sees, reachable or not, and next time it is idle an attack move again, so it
+-- fights once there. One table, as the main chunk is close to Lua's limit of 200 locals.
+local WAVE_IDLE = { moved = 3, attacked_within = 10, cooldown = 30 }
 -- A group the AI keeps pulling back is left alone for a while, so that it does not path again every pass for nothing.
 local WAVE_PULLBACK_TRIES = 3
 local WAVE_PULLBACK_PAUSE = 60
@@ -608,9 +602,8 @@ local function WaveForce(attacker, target, bonus)
 		army = SGroup_CreateIfNotFound("fort_wave_army_" .. suffix),
 		siege = SGroup_CreateIfNotFound("fort_wave_siege_" .. suffix),
 		last_orders = { },
-		last_positions = { },
 		nearest = { },
-		marching = { },
+		squads = { },
 	}
 	table.insert(_wave_forces[attacker.index], force)
 	return force
@@ -1063,19 +1056,12 @@ local function OrderIfNeeded(force, group, order)
 	if target == nil then
 		return
 	end
-	-- Every repeated command makes the whole group path again, so only a new target, a stuck group or one being
-	-- pulled back gets one.
+	-- Every repeated command makes the whole group path again, so only a new target or a group being pulled back
+	-- gets one; idle squads are seen to one by one below.
 	local building_id = Entity_GetID(target)
-	local target_position = Entity_GetPosition(target)
-	local distance = World_DistancePointToPoint(position, target_position)
-	local rise = math.abs(World_GetHeightAt(position.x, position.z) - World_GetHeightAt(target_position.x, target_position.z))
-	local at_target = distance <= WAVE_ENGAGED_DISTANCE and rise < math.max(WAVE_SAME_LEVEL, WAVE_LEVEL_SLOPE * distance)
-	local last_position = force.last_positions[group]
+	local distance = World_DistancePointToPoint(position, Entity_GetPosition(target))
 	local nearest = math.min(force.nearest[group] or distance, distance)
-	local stuck = last_position ~= nil and World_DistancePointToPoint(position, last_position) < WAVE_MIN_PROGRESS
-	local retreating = distance > nearest + WAVE_RETREAT_DISTANCE
-	local stalled = not at_target and last_position ~= nil and (stuck or retreating)
-	force.last_positions[group] = position
+	local stalled = distance > nearest + WAVE_RETREAT_DISTANCE
 	force.nearest[group] = nearest
 	force.pullbacks = force.pullbacks or { }
 	local pullback = force.pullbacks[group] or { tries = 0, paused_until = 0 }
@@ -1092,22 +1078,57 @@ local function OrderIfNeeded(force, group, order)
 			pullback.paused_until = now + WAVE_PULLBACK_PAUSE
 		end
 	end
-	if pulled_back then
-		-- A plain move: an attack move stops to fight whatever it sees, even on a cliff top it cannot reach.
-		Cmd_Move(group, target_position)
-		force.marching[group] = true
-		force.last_orders[group] = building_id
-		force.nearest[group] = distance
-		DebugLog(string.format("player %d -> human %d | %s %s at %.0f, marching again%s", force.attacker.index, force.target.index,
-			group == force.army and "army" or "siege", stuck and "stuck" or "pulled back", distance, pullback.tries == 0 and " (pausing retries)" or ""))
-	elseif force.last_orders[group] ~= building_id or (force.marching[group] and at_target) then
+	if force.last_orders[group] ~= building_id or pulled_back then
 		order(group, target)
-		force.marching[group] = nil
 		force.last_orders[group] = building_id
 		force.nearest[group] = distance
+		if pulled_back then
+			DebugLog(string.format("player %d -> human %d | %s pulled back at %.0f, ordered forward again%s", force.attacker.index, force.target.index,
+				group == force.army and "army" or "siege", distance, pullback.tries == 0 and " (pausing retries)" or ""))
+		end
 	end
 	if DEBUG_WAVES then
 		LogForceStatus(force, group, position, target)
+	end
+end
+
+-- Idle squads of a wave's army, one at a time: a plain move to the target, then an attack move, in turn.
+local function KickIdleSquads(force)
+	local target = force.building_id ~= nil and Entity_IsValid(force.building_id) and Entity_FromID(force.building_id) or nil
+	if target == nil or SGroup_CountSpawned(force.army) == 0 then
+		return
+	end
+	local target_position = Entity_GetPosition(target)
+	local now = World_GetGameTime()
+	local single = SGroup_CreateIfNotFound("fort_wave_idle")
+	local kicked = 0
+	SGroup_ForEach(force.army, function(_, _, squad)
+		local id = Squad_GetID(squad)
+		local position = Squad_GetPosition(squad)
+		local track = force.squads[id]
+		if track == nil then
+			force.squads[id] = { position = position, kicked_at = now, march = true }
+			return
+		end
+		local idle = World_DistancePointToPoint(position, track.position) < WAVE_IDLE.moved
+			and not Squad_IsAttacking(squad, WAVE_IDLE.attacked_within)
+		track.position = position
+		if idle and now - track.kicked_at >= WAVE_IDLE.cooldown then
+			SGroup_Clear(single)
+			SGroup_Add(single, squad)
+			if track.march then
+				Cmd_Move(single, target_position)
+			else
+				Cmd_AttackMove(single, target_position)
+			end
+			track.march = not track.march
+			track.kicked_at = now
+			kicked = kicked + 1
+		end
+	end)
+	SGroup_Clear(single)
+	if kicked > 0 then
+		DebugLog(string.format("player %d -> human %d | %d idle squads sent on", force.attacker.index, force.target.index, kicked))
 	end
 end
 
@@ -1115,6 +1136,7 @@ local function OrderPlayerWaves(player)
 	local all_ok = true
 	for _, force in ipairs(_wave_forces[player.index] or { }) do
 		all_ok = Guard("wave orders", OrderIfNeeded, force, force.army, OrderArmy) and all_ok
+		all_ok = Guard("wave idle squads", KickIdleSquads, force) and all_ok
 		all_ok = Guard("wave orders", OrderSiegeSquads, force) and all_ok
 	end
 	if not all_ok then
